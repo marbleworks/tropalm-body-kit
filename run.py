@@ -5,7 +5,8 @@
 Prints the check (check.py: faults, warnings and notes, one line each), then draws every scene
 of the game's profile (body-profile.json) with Cuboidy's scene runner (cuboidy.profile): the idle,
 the carry from the first-person eye at every pitch of the look and from outside, the bite of eat
-and drink, and the crouch. Writes into DIR (default: `out` beside the body):
+and drink, and the crouch; and, close up, the face the body's `blink` moves, at rest and in the
+middle of the blink. Writes into DIR (default: `out` beside the body):
 
     sheet.png      every picture on one page: look at this one
     <scene>.png    each picture on its own
@@ -58,17 +59,19 @@ CODE_INK = (1.0, 0.82, 0.25)
 # --- the scenes, from the profile ------------------------------------------------------------
 
 class Picture:
-    """One picture: a scene, a camera, and for the first-person eye a pitch."""
+    """One picture: a scene, a camera, and for the first-person eye a pitch. A face picture draws
+    only `only` (the face, close up), with the blink at `blink` seconds."""
 
-    def __init__(self, scene: Mapping, camera: str, pitch: float):
-        self.scene, self.camera, self.pitch = scene, camera, pitch
+    def __init__(self, scene: Mapping, camera: str, pitch: float, blink: float = 0.0,
+                 only: Optional[List[str]] = None):
+        self.scene, self.camera, self.pitch, self.blink, self.only = scene, camera, pitch, blink, only
         tag = "" if self.camera != "first-person" and pitch == 0 else _pitch_tag(pitch)
-        self.name = f"{scene['name']}-{camera}{tag}"
+        self.name = f"{scene['name']}-{camera}{tag}" + ("-blink" if blink else "")
 
     @property
     def label(self) -> str:
         cam = "first person" if self.camera == "first-person" else self.camera
-        return f"{self.scene['name']} {cam}" + (f" {check.pitch_words(self.pitch)}" if self.camera == "first-person" else "")
+        return f"{self.scene['name']} {cam}" + (f" {check.pitch_words(self.pitch)}" if self.camera == "first-person" else "")             + (", mid-blink" if self.blink else "")
 
 
 def _pitch_tag(pitch: float) -> str:
@@ -91,7 +94,34 @@ def pictures(rules: check.Rules) -> List[Picture]:
     return out
 
 
-def pose_for(body: check.Body, scene: Mapping, pitch: float):
+FACE_SCENE = {"name": "face", "layers": [{"layer": "base", "clip": "idle", "time": 0}], "look": 0, "item": None,
+              "cameras": ["front", "side"]}
+
+
+def face_pictures(body: check.Body) -> List[Picture]:
+    """The face close up, from the front and the side: at rest, and in the middle of `blink`, where
+    the game holds it while the body sleeps. Drawn is the part every part the blink keys hangs
+    from, nearest them, and all that hangs on it; nothing for a body whose blink keys nothing."""
+    clip = body.model.clips.get("blink")
+    keyed = [n for n, _ in body.parts if clip is not None and n in clip.parts]
+    if not keyed:
+        return []
+    common: Optional[List[str]] = None
+    for part in keyed:
+        above = body.chain(part)[1:]
+        common = above if common is None else [p for p in common if p in above]
+    if not common:
+        return []
+    children, _, known = body._index()
+    only = sorted(body._subtrees(children, known, [common[0]]))
+    out = []
+    for camera in FACE_SCENE["cameras"]:
+        out.append(Picture(FACE_SCENE, camera, 0.0, 0.0, only))
+        out.append(Picture(FACE_SCENE, camera, 0.0, clip.duration / 2, only))
+    return out
+
+
+def pose_for(body: check.Body, scene: Mapping, pitch: float, blink: float = 0.0):
     """The scene's pose as the game's animator lays it (check.Body.pose_of), and what each layer
     played."""
     rules = body.rules
@@ -115,20 +145,22 @@ def pose_for(body: check.Body, scene: Mapping, pitch: float):
             once_time = bite_time(body, name) if layer["time"] == "bite" else float(layer["time"])
             played.append(f"{name} at {check.number(once_time, 2)} s")
     pose = body.pose_of(base, base_time, once, once_time, pitch, holding=holding, crouch=crouch)
-    lay_face(body, pose)
+    lay_face(body, pose, blink)
+    if blink:
+        played.append(f"blink at {check.number(blink, 3)} s")
     return pose, played
 
 
-def lay_face(body: check.Body, pose: Dict[str, Pose]) -> None:
-    """The face layer laid last, as the game lays it between blinks with the mouth shut: the body's
-    blink and talk at 0, each Euler angle and offset added, each scale multiplied, and the
-    visibility the clip's where it keys it -- so a body whose blink swaps two drawings of its eyes
-    shows the open one only."""
-    for name in ("blink", "talk"):
+def lay_face(body: check.Body, pose: Dict[str, Pose], blink: float = 0.0) -> None:
+    """The face layer laid last, as the game lays it with the mouth shut: the body's blink at
+    `blink` seconds (0 between blinks) and its talk at 0, each Euler angle and offset added, each
+    scale multiplied, and the visibility the clip's where it keys it -- so a body whose blink swaps
+    two drawings of its eyes shows the open one only between blinks."""
+    for name, time in (("blink", blink), ("talk", 0.0)):
         clip = body.model.clips.get(name)
         if clip is None:
             continue
-        for part, c in sample_animation(clip, 0.0, body.model.rest_visible).items():
+        for part, c in sample_animation(clip, time, body.model.rest_visible).items():
             p = pose.get(part) or body.rest(part)
             keyed = any(k.visible is not None for k in clip.parts[part].keys.values())
             pose[part] = Pose(
@@ -200,7 +232,7 @@ def cuboidy_profile(body: check.Body, shots: List[Picture], fp_only: List[str]) 
         clips[name] = asked
     scenes, baked, items = [], {}, {}
     for shot in shots:
-        pose, played = pose_for(body, shot.scene, shot.pitch)
+        pose, played = pose_for(body, shot.scene, shot.pitch, shot.blink)
         clip = BAKED + shot.name
         baked[clip] = baked_clip(pose)
         scene = {"name": shot.name, "layers": [{"clip": clip, "time": 0.0}],
@@ -220,6 +252,8 @@ def cuboidy_profile(body: check.Body, shots: List[Picture], fp_only: List[str]) 
             scene["only"] = fp_only
         else:
             scene["camera"] = shot.camera
+            if shot.only is not None:
+                scene["only"] = shot.only
         scenes.append(scene)
     profile = {"cuboidyProfile": 1, "name": "tropalm-body", "clips": clips, "scenes": scenes}
     return profile, {k: v for k, v in items.items() if v is not None}, baked
@@ -309,7 +343,7 @@ def sheet(out_dir: str, shots: List[Picture], files: Mapping[str, str], title: s
                     fb.blit(framebuffer_of(f.read()), cx, cy + label)
         return y0 + ((len(group) + cols - 1) // cols) * cell_h
 
-    y = row_of(rest, "outside, and first person eating and drinking", y)
+    y = row_of(rest, "outside, first person eating and drinking, and the face at rest and mid-blink", y)
     row_of(fp, "carry: first person, every pitch of the look (degrees, up positive)", y)
     path = os.path.join(out_dir, "sheet.png")
     with open(path, "wb") as f:
@@ -340,7 +374,7 @@ def run(body_path: str, out_dir: str, profile_path: str = check.PROFILE, code: O
 
     started = time.time()
     body = check.Body(model, rules)
-    shots = pictures(rules)
+    shots = pictures(rules) + face_pictures(body)
     profile, items, baked = cuboidy_profile(body, shots, first_person_parts(body))
     drawn = check.load_body(body_path)
     drawn.clips = {**drawn.clips, **baked}
