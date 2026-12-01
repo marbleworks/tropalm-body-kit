@@ -188,7 +188,7 @@ forward**, where the body looks. A limb with no wrist holds the arrow across its
 that draws with the limb across its front turns the bow half round about its own up on a
 `held_bow` seat at the grip while it raises it. How it is turned is the maker's: the check
 measures where the arrow on the string points at full draw (0.5 s into `draw`, laid over
-`idle_hold`, looking level), and past 50 degrees from where the body looks tells it in a note and
+`idle_hold`, looking level), and past 20 degrees from where the body looks tells it in a note and
 a line of the card (9), not a fault. A body whose bow floats is not measured: the game turns it.
 
 **What is held plays its own clips by the world's**: while the body draws, the bow plays its
@@ -323,7 +323,7 @@ while wearing your body is kept for your body alone (`AuthoredRosterStore.WearBo
      the view looking level, or at a pitch where the person's is in it; held nearer the eye than
      the person's; nothing of what first person draws of the body in view; and a value or a
      field of the game's own that was left out (3.1). These are for the maker to read, and mark
-     nothing, but one: the arrow on the string at full draw pointing more than 50 degrees off
+     nothing, but one: the arrow on the string at full draw pointing more than 20 degrees off
      where the body looks (5), which the card also lists, with the (i), and which way.
 
    A body is worn whatever its card says. Where the mouth is: the body's `mouth` socket (7), or

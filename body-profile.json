@@ -565,7 +565,7 @@
         ],
         "off": 0.0008
       },
-      "maxOff": 50,
+      "maxOff": 20,
       "what": "at full draw (\"draw\" at its time, laid over \"idle_hold\", looking level) the bow hangs on the seat, or else on the socket, turned as it is there, and the arrow on its string points arrowInTheHold in that frame; past maxOff degrees from where the body looks (-z) the check tells it in a note and a line of the card; a body with neither holds the bow floating, turned by the game, and is not measured"
     }
   },
