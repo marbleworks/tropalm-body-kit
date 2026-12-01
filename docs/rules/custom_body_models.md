@@ -102,10 +102,7 @@ The model itself may carry one field under its own `extensions.tropalm`:
 A value of the wrong type or out of range is left out, and so is a field the game does not
 read (a misspelt `firstperson` or `stepat`, or a part's field put on the model); the body check
 names each in a note (9). The body
-loads all the same. The shipped person, the guide and the three samples that hold with an arm
-mark their two forearms `firstPerson`; the saxophone seahorse, which has no feet and hops on its
-saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`. The four samples say
-`"profile": 4`.
+loads all the same.
 
 ## 4. Holding things
 
@@ -117,10 +114,9 @@ saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`. The four s
   front of it**, where the person holds a thing: 4 right of its axis, 16.9 up and 9 forward
   (the standard body's grip looking level), or 2 in front of the body's own front where the
   body reaches further forward than that. The item's grip (or its origin) is on that point,
-  turned the way the standard body holds that item at that moment: the bow with its string
-  outside, as on the standard body's `held_bow`, and turned and canted into the draw while it
-  is drawn. It turns with the body, not with the look's pitch, and comes down with
-  the crouched box (to 23.2/28.8 of its height). The item's own clips play there as in a hand:
+  turned the way the standard body holds that item at that moment: the bow upright with its
+  string outside, and turned and canted into the draw while it is drawn. It turns with the
+  body, not with the look's pitch, and comes down with the crouched box (to 23.2/28.8 of its height). The item's own clips play there as in a hand:
   the bow bends and looses by its own `draw`. First person shows it at the same place.
 - **Turn the socket so that in the carry its +Y is up and its -Z forward**: items are drawn as
   held, so a socket standing straight stands every item straight.
@@ -184,14 +180,12 @@ that it differ. Make each one its own only where the body would look wrong in th
 item apart from the hand (the guitar across the chest, the bow turned at the wrist); it is the
 body's choice, not asked for. On a body with neither they float (4).
 
-**On `hand-r` the bow is carried as the standard body carries it**: its string outside the
-fist (`+X`) and its arrow pointing left (`-X`) while the socket is turned as the carry asks (4),
-since the bow is drawn as the right hand holds it (`item_orientation.md`, rule 1). **Turn it in
-`draw` so the arrow points forward**: the standard body turns its `held_bow` seat (the grip's
-own turn) at the wrist, a quarter turn and a 30 degree cant. A limb with no wrist holds the
-arrow across itself, so a body that draws with the limb across its front, as the penguin, the
-seahorse and the flamingo do, turns the bow half round about its own up on a `held_bow` seat at
-the grip while it raises it.
+**On `hand-r` the bow is carried upright**: its string outside the fist (`+X`) and its arrow
+pointing left (`-X`) while the socket is turned as the carry asks (4), since the bow is drawn as
+the right hand holds it (`item_orientation.md`, rule 1). **Turn it in `draw` so the arrow points
+forward**, where the body looks. A limb with no wrist holds the arrow across itself, so a body
+that draws with the limb across its front turns the bow half round about its own up on a
+`held_bow` seat at the grip while it raises it.
 
 **What is held plays its own clips by the world's**: while the body draws, the bow plays its
 own `draw` (its limbs bend, the arrow sits on the string and leaves it), whether or not the
@@ -222,8 +216,6 @@ clips draw while the body crouches, eased in and out over 0.12 s. A key's `rot` 
 - **Keep everything at or above the ground**: what comes down folds, bends or shortens.
 - **Keep the head facing where it faced**: a body that leans forward turns its head back by as
   much.
-- The person's (`agent/anims/crouch.json`): `root` pos -4.9, `torso` rot -25, `head` rot +25,
-  each `thigh` +70, `shin` -110, `foot` +40.
 
 **A body without `crouch` is squashed to the crouched box** about the ground it stands on.
 What it holds is not squashed.
@@ -238,13 +230,8 @@ and hold there to the ends. A long neck can share the turn between its parts.
 
 **`look_hold` is the look while something is held**, crossfaded in and out with the carry.
 It is how a body that holds with its beak, its tail or its whole neck carries what it holds to
-where it looks: the flamingo's bends its spout neck forward as it looks down, so the beak and
-the sword come down with the view. Without it the body looks by `look` holding or not.
-
-- The person's (`agent/anims/look.json`): `head` -48 at `0.0` and `0.42`, 0 at `0.9`, +48 at
-  `1.38` and `1.8`; it has no `look_hold`, the game turning its `arm-r` (section 3).
-- The flamingo's `look_hold`: `spout` -110, `neck` -10, `bird-head` -40 straight down; -40,
-  -10, -30 at 45 down; level at 0; `neck` +20 and `bird-head` +40 from 30 up.
+where it looks: a neck that holds with its beak bends forward as the body looks down, so the
+beak and the sword come down with the view. Without it the body looks by `look` holding or not.
 
 ### 5.3 The face
 
@@ -263,17 +250,6 @@ Cuboidy 0.13): the shut eyes a blink swaps in, an open mouth. Hidden, it is in n
 no other clip, so tools draw one face and not two stacked. A body with no face to move has both
 clips empty (`"parts": {}`).
 
-- The person's: its face is drawn in `eyes_f0`, `eyes_f1` (hidden at rest), `mouth_opening` and
-  `mouth_lip` (both hidden at rest, a sixteenth deep in front of the face, the opening's pivot on
-  its top edge); `blink` (0.15) shows `eyes_f1` in place of `eyes_f0` from 0.001 to its end;
-  `talk` scales `mouth_opening` from 0 to 1 high and slides `mouth_lip` from 1 up to 0, both shown
-  from 0.001. The eyes, mouth and cheeks a person chooses are drawn into those parts
-  (`character_outfits.md`, "the body's own parts draw it").
-- The fridge penguin: white lids in front of its eyes shown by `blink`; its lower beak a part of
-  its own that `talk` turns down 30 degrees. The flamingo: its side eyes a pair of drawings as the
-  person's; the back of its beak a jaw that `talk` swings back 28 degrees. The cat and the
-  seahorse: their eye parts squashed to 0.15 high in the middle of `blink`; `talk` empty.
-
 ## 6. Idle
 
 **`idle` breathes and does nothing else**: the body rises and settles over its four seconds and
@@ -287,9 +263,9 @@ tells a turn in a note, and marks nothing (9).
 ## 7. Eating and drinking
 
 - **`eat`: the food comes to the mouth**: at the bite what is held is at the mouth, the head
-  dipping to it for each bite. The person's: its grip 4 below the mouth and 3 in front of the
-  face, two bites. Where the grip is off the mouth at the bite, the body check says so in a note
-  and marks nothing (9).
+  dipping to it for each bite. Where the grip is off the mouth at the bite, the body check says
+  so in a note and marks nothing (9).
+
 - **`drink`: the bottle's neck at the lips**, the head tipped back for the swallows.
 - **`drink_hands`: water cupped up to the mouth**, the head dipping into it.
 - **A body may publish `mouth`**, a socket at the middle of its mouth (`"sockets": {"mouth":

@@ -7,7 +7,7 @@ next publish.
 The kit lets an AI make a new body a player wears in Tropalm, check it the way the game
 does, and look at it the way the game will show it. Start with [SKILL.md](SKILL.md).
 
-    python -I run.py template/standard_body.json
+    python -I run.py body.json
 
 | | |
 |---|---|
@@ -15,7 +15,6 @@ does, and look at it the way the game will show it. Start with [SKILL.md](SKILL.
 | `run.py`, `check.py` | the game's body check in Python, and the pictures of every scene the game shows a body in |
 | `body-profile.json` | what the game asks of a body, written by the game from its code |
 | `kit.json` | the profile version and the game build this kit was made with |
-| `template/`, `examples/` | the standard body, and the samples the game ships, one file each |
 | `items/` | what the scenes put in the hand |
 | `docs/rules/custom_body_models.md` | the rules the check's lines name |
 | `vendor/` | Cuboidy's Python reader (MIT, https://github.com/cuboidy/cuboidy), a pinned copy |
@@ -26,7 +25,7 @@ Python 3.10 or later, standard library only; nothing is downloaded.
 ## Licence
 
 Copyright (c) 2026 Marble. The programs (`check.py`, `run.py`) are under the MIT License. The
-rules, the instructions, the profile, the template, the examples and the items are under
+rules, the instructions, the profile and the items are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode): share and change them as you
 like, giving credit, for example "Tropalm body kit by Marble, CC BY 4.0". `vendor/` is Cuboidy's,
 under its own MIT License. The whole of it is in [LICENSE](LICENSE).

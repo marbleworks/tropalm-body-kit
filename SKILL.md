@@ -17,9 +17,9 @@ asks for little.
 
 1. **Decide** from the person's words the shape, the parts and how each moves. If they pasted a
    body of theirs into the chat, start from that one instead.
-2. **Borrow** from `template/standard_body.json` and `examples/` (the samples the game ships)
-   the part names, the clip names and their lengths, as references. Fit them to your own shape;
-   do not copy a body whole.
+2. **List the clips** from `body-profile.json` (`clips`): each one's name, its length, and what
+   the player sees without it, with section 5 of the rules for when the game plays it. Make each
+   one show what the person described, the way this body moves.
 3. **Write a small Python script that writes the body** as one JSON file, `body.json`, rather than editing
    the JSON by hand: the voxels, the parts and the keyframes are easier to get right, and to
    change, as code.
@@ -59,10 +59,10 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   `note:` (`new in this game`), not a fault, and the body plays on as before.
 - **The bow and the guitar** hang on `hand-r`: `draw`, `play` and `pluck` move what holds, and
   the item moves with it. A part named `held_bow` or `held_guitar` (a seat) poses it apart
-  from the hand, if the body wants that. On `hand-r` the bow is carried as the standard body
-  carries it (string outside the fist); turn it in `draw` so the arrow points forward. A limb
-  with no wrist holds the arrow across itself: the samples turn the bow half round about its
-  own up on a `held_bow` seat at the grip while they raise it.
+  from the hand, if the body wants that. On `hand-r` the bow is carried upright, its string
+  outside the fist; turn it in `draw` so the arrow points forward, where the body looks. A limb
+  with no wrist holds the arrow across itself: turning the bow half round about its own up on a
+  `held_bow` seat at the grip while the limb comes up brings the arrow forward.
 - **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
   +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
   A body with no `hand-r` (and no seat for the item) is fine too: the game shows what it holds
@@ -74,12 +74,11 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
 - **The face** moves by two clips laid last, over everything, as the look is: what they key is
   added (`rot`, `pos`), multiplied (`scale`), and `visible` taken where they key it. `blink`
   plays once through when the game says, a blink every few seconds: eyes open at its start and
-  its end, shut in its middle, which the game holds while the body sleeps; it is short (the
-  standard body's is 0.15 s). `talk` is 1.0 s long and its clock is how far open the mouth is,
+  its end, shut in its middle, which the game holds while the body sleeps; it is short (0.15 s
+  in the profile). `talk` is 1.0 s long and its clock is how far open the mouth is,
   0 shut, 1 open all the way, following the voice. A drawing shown only by a clip -- the shut
   eyes, an open mouth -- is a part of its own with `"visible": false` on it (hidden at rest, so
-  no picture and no other clip shows it) that the clip shows; the standard body swaps `eyes_f0`
-  and `eyes_f1` and scales `mouth_opening` down into its top edge. A body with nothing to move
+  no picture and no other clip shows it) that the clip shows. A body with nothing to move
   still has both, empty: `{"duration": 1.0, "loop": false, "parts": {}}`.
 - **Eating and drinking** bring the `hand-r` grip to the mouth. A body whose mouth is not the
   middle of its face (a beak's tip, a snout) may publish a socket named `mouth` there. Where the
@@ -108,6 +107,5 @@ pictures.
 If the check says this kit is older than the profile it was given, get the kit again (the
 game's Custom models tab, or the kit's repository, https://github.com/marbleworks/tropalm-body-kit).
 
-The kit's programs are under the MIT License and the rest under CC BY 4.0 (`LICENSE`). A body made
-from the template or an example credits it, for example "Based on the Tropalm body kit by Marble,
-CC BY 4.0".
+The kit's programs are under the MIT License and the rest under CC BY 4.0 (`LICENSE`). The kit's
+files passed on, changed or not, credit it, for example "Tropalm body kit by Marble, CC BY 4.0".

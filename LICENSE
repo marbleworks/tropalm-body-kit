@@ -8,10 +8,10 @@ The kit holds three kinds of work, each under its own licence.
    outside vendor/. They are under the MIT License, whose text is below.
 
 2. Tropalm's other files in the kit: the rules text (docs/rules/), the
-   instructions (SKILL.md, README.md), the profile (body-profile.json, kit.json),
-   the template body (template/), the example bodies (examples/) and the items
-   (items/). They are under the Creative Commons Attribution 4.0 International
-   licence (CC BY 4.0). Its legal code is at
+   instructions (SKILL.md, README.md), the profile (body-profile.json, kit.json)
+   and the items (items/). They are under the
+   Creative Commons Attribution 4.0 International licence (CC BY 4.0). Its
+   legal code is at
    https://creativecommons.org/licenses/by/4.0/legalcode
 
    You may copy, change and share them, for any purpose, commercial included,
@@ -20,11 +20,6 @@ The kit holds three kinds of work, each under its own licence.
 
      Tropalm body kit by Marble, CC BY 4.0
      (https://github.com/marbleworks/tropalm-body-kit)
-
-   For a body made from the template or an example:
-
-     Based on the Tropalm body kit by Marble, CC BY 4.0
-     (https://github.com/marbleworks/tropalm-body-kit), changed.
 
 3. vendor/: Cuboidy's Python reader, a pinned copy, under its own MIT License
    (vendor/LICENSE).
