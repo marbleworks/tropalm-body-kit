@@ -6,8 +6,8 @@ The same rules, parts, clips and lines as the game's own check (Tropalm.Render's
 read against the profile the game wrote from its code (body-profile.json): the clips the game
 asks for by name, their lengths where the world times them, and, as notes that find nothing
 wrong, the food at the mouth when eating and drinking, an idle that does no more than breathe,
-and what first person shows of what the body holds and of what holds it, against the standard
-body's. Only a clip the game asks for missing is a fault: the body stands still where it should
+what first person shows of what the body holds and of what holds it, against the standard
+body's, and an arrow drawn far off where the body looks (a line of the card too). Only a clip the game asks for missing is a fault: the body stands still where it should
 eat or swing. A clip the game first asked for in a profile version later than the one the body
 says it was made against (extensions.tropalm.profile on the model) is told in a note instead,
 and a body that says none is judged at the profile's own version. A clip whose length is not the world's is a warning. Everything else is a note,
@@ -138,6 +138,14 @@ class Rules:
         self.front_min = mouth["frontMin"]
         self.front_max = mouth["frontMax"]
         self.idle_max_turn = profile["checks"]["idleStill"]["maxTurn"]
+        arrow = profile["checks"]["drawnArrow"]
+        self.arrow_seat = arrow["seat"]
+        self.arrow_socket = arrow["socket"]
+        self.arrow_base = arrow["base"]
+        self.arrow_clip = arrow["clip"]
+        self.arrow_at = arrow["at"]
+        self.arrow_in_the_hold = Vec3(*arrow["arrowInTheHold"])
+        self.arrow_max_off = arrow["maxOff"]
         ext = profile["extensions"]
         self.namespace = ext["namespace"]
         self.first_person_field = "firstPerson"
@@ -846,6 +854,50 @@ def idle_rule(body: Body, notes: List[str]) -> Optional[Dict]:
     return turn
 
 
+def drawn_arrow(body: Body) -> Optional[Dict]:
+    """Where the arrow on the string points at full draw, in the body's frame looking level: the
+    bow on its seat, or else on the hand socket, the body in the carry with its draw laid over it
+    (the game's BodyCheck.DrawnArrowOf). None for a body that holds the bow floating."""
+    rules = body.rules
+    pose = body.pose_of(body.playable(rules.arrow_base), 0.0, rules.arrow_clip, rules.arrow_at, 0.0)
+    if any(name == rules.arrow_seat for name, _ in body.parts):
+        frame = body.model.world_transforms(pose).get(rules.arrow_seat)
+        holder = rules.arrow_seat
+    elif rules.arrow_socket in body.sockets:
+        frame = body.model.published_socket_frame(rules.arrow_socket, pose)
+        holder = rules.arrow_socket
+    else:
+        return None
+    if frame is None:
+        return None
+    way = quat_rotate_vec3(frame.quat, rules.arrow_in_the_hold)
+    length = math.sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2])
+    right, up, forward = way[0] / length, way[1] / length, -way[2] / length
+    return {"holder": holder, "time": rules.arrow_at, "right": right, "up": up, "forward": forward,
+            "off": degrees(math.acos(max(-1.0, min(1.0, forward))))}
+
+
+def arrow_toward(arrow: Mapping) -> str:
+    if abs(arrow["right"]) >= abs(arrow["up"]):
+        return "left" if arrow["right"] < 0 else "right"
+    return "down" if arrow["up"] < 0 else "up"
+
+
+def arrow_note(body: Body, arrow: Mapping) -> str:
+    rules = body.rules
+    toward = {"left": "to the left of", "right": "to the right of", "up": "above", "down": "below"}[arrow_toward(arrow)]
+    clip, seat = rules.arrow_clip, rules.arrow_seat
+    if arrow["holder"] == seat:
+        turn = f"turn {seat} about the bow's up"
+    else:
+        turn = (f"give the body a {seat} seat at the grip and turn it about the bow's up, or turn the part "
+                f"{arrow['holder']} is on")
+    fix = f"forward, in \"{clip}\" {turn}" if body.has(clip) else f"forward, add \"{clip}\" and in it {turn}"
+    return (f"the drawn arrow (rules 5): at full draw (\"{clip}\" at {number(arrow['time'], 2)} s, the bow on "
+            f"{arrow['holder']}, looking level) the arrow on the string points {number(arrow['off'], 0)} degrees "
+            f"{toward} where the body looks, where the standard body's points where it looks; to bring it " + fix)
+
+
 def phrases_of(findings: List[Dict]) -> List[Dict]:
     def key(name: str) -> str:
         return "ui.agents.body_check." + name
@@ -1167,6 +1219,7 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
                 "idleTurn": None,
                 "holderInView": None,
                 "limits": limit_measures,
+                "drawnArrow": None,
             },
         }
     hand = rules.hand in body.sockets
@@ -1180,7 +1233,15 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
         notes.append(f"no {rules.hand}: what it holds floats in front of it, and the food at the mouth and what first "
                      "person shows of what is held are not checked (rules 4)")
     idle = idle_rule(body, notes)
+    arrow = drawn_arrow(body)
+    arrow_off = arrow is not None and arrow["off"] > rules.arrow_max_off
+    if arrow_off:
+        notes.append(arrow_note(body, arrow))
     findings.sort(key=lambda f: 0 if f["severity"] == "fault" else 1)
+    phrases = phrases_of(findings)
+    if arrow_off:
+        phrases.append({"severity": "note", "key": "ui.agents.body_check.drawn_arrow_" + arrow_toward(arrow),
+                        "args": [number(arrow["off"], 0)]})
     sights = carry_across_the_look(body)
     return {
         "format": "body-check",
@@ -1188,7 +1249,7 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
         "body": name,
         "faulty": any(f["severity"] == "fault" for f in findings),
         "findings": findings,
-        "phrases": phrases_of(findings),
+        "phrases": phrases,
         "notes": notes,
         "measures": {
             "turnsArmWithLook": body.turns_arm_with_look(),
@@ -1202,6 +1263,8 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
             "idleTurn": idle,
             "holderInView": holder_in_view(body) if hand else None,
             "limits": limit_measures,
+            "drawnArrow": None if arrow is None else {k: (round4(v) if isinstance(v, float) else v)
+                                                      for k, v in arrow.items()},
         },
     }
 

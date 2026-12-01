@@ -62,7 +62,9 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   from the hand, if the body wants that. On `hand-r` the bow is carried upright, its string
   outside the fist; turn it in `draw` so the arrow points forward, where the body looks. A limb
   with no wrist holds the arrow across itself: turning the bow half round about its own up on a
-  `held_bow` seat at the grip while the limb comes up brings the arrow forward.
+  `held_bow` seat at the grip while the limb comes up brings the arrow forward. The check notes
+  an arrow that points more than `checks.drawnArrow.maxOff` degrees off where the body looks at
+  full draw, and which way.
 - **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
   +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
   A body with no `hand-r` (and no seat for the item) is fine too: the game shows what it holds

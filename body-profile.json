@@ -543,7 +543,31 @@
       "maxTurn": 1,
       "what": "how far the part the body looks with may turn in the world over the clip"
     },
-    "looksWith": "the part \"look\" keys furthest down the rig, or, without it, the part named head"
+    "looksWith": "the part \"look\" keys furthest down the rig, or, without it, the part named head",
+    "drawnArrow": {
+      "item": "tropalm:bow",
+      "seat": "held_bow",
+      "socket": "hand-r",
+      "base": "idle_hold",
+      "clip": "draw",
+      "at": 0.5,
+      "arrowInTheHold": [
+        -1,
+        0,
+        0
+      ],
+      "standardBody": {
+        "holder": "held_bow",
+        "way": [
+          -0,
+          0,
+          -1
+        ],
+        "off": 0.0008
+      },
+      "maxOff": 50,
+      "what": "at full draw (\"draw\" at its time, laid over \"idle_hold\", looking level) the bow hangs on the seat, or else on the socket, turned as it is there, and the arrow on its string points arrowInTheHold in that frame; past maxOff degrees from where the body looks (-z) the check tells it in a note and a line of the card; a body with neither holds the bow floating, turned by the game, and is not measured"
+    }
   },
   "footsteps": {
     "clips": [

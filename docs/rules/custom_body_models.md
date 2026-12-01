@@ -25,7 +25,8 @@ make the body from it, and load that.
   cuboidy.com writes a file back indented, about three times larger.
 - It travels compressed, and **at most 256 KB** so (`ModelStore.MaxCarriedBytes`): a body of
   drawn shapes compresses eight to eleven times, one whose every cell is a colour picked at
-  random under three, and the host refuses it past that.
+  random under three, and the host refuses it past that. Taking it in refuses it too, saying
+  how much it weighs compressed (`ModelCarriage.Travels`).
 - Stand on y = 0, centred on x = 0, z = 0, facing -Z, 16 voxels a block (`EntityViews`).
 
 ## 2. Size against the box
@@ -185,7 +186,10 @@ pointing left (`-X`) while the socket is turned as the carry asks (4), since the
 the right hand holds it (`item_orientation.md`, rule 1). **Turn it in `draw` so the arrow points
 forward**, where the body looks. A limb with no wrist holds the arrow across itself, so a body
 that draws with the limb across its front turns the bow half round about its own up on a
-`held_bow` seat at the grip while it raises it.
+`held_bow` seat at the grip while it raises it. How it is turned is the maker's: the check
+measures where the arrow on the string points at full draw (0.5 s into `draw`, laid over
+`idle_hold`, looking level), and past 50 degrees from where the body looks tells it in a note and
+a line of the card (9), not a fault. A body whose bow floats is not measured: the game turns it.
 
 **What is held plays its own clips by the world's**: while the body draws, the bow plays its
 own `draw` (its limbs bend, the arrow sits on the string and leaves it), whether or not the
@@ -319,7 +323,8 @@ while wearing your body is kept for your body alone (`AuthoredRosterStore.WearBo
      the view looking level, or at a pitch where the person's is in it; held nearer the eye than
      the person's; nothing of what first person draws of the body in view; and a value or a
      field of the game's own that was left out (3.1). These are for the maker to read, and mark
-     nothing.
+     nothing, but one: the arrow on the string at full draw pointing more than 50 degrees off
+     where the body looks (5), which the card also lists, with the (i), and which way.
 
    A body is worn whatever its card says. Where the mouth is: the body's `mouth` socket (7), or
    without one the middle of the front face of the part the body looks with; the check measures
