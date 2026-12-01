@@ -30,7 +30,7 @@ asks for little.
    looked. If you cannot open the picture, say so. Fix the script for what the lines say and the
    pictures show wrong, and run it again, until no line starts with `fault:` or `warning:` and
    the pictures show what the person asked for. A `note:` is information.
-5. **Hand back one file**: the body (under 256 KB; under 80 KB is better), and the last
+5. **Hand back one file**: the body (under 2 MB; under 680 KB is better), and the last
    `sheet.png`.
 
 ## What the game asks
@@ -55,7 +55,7 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   under both names; make a clip its own only where the copy would look wrong on this body.
 - **Stamp the body** with the profile it was made against: `"extensions": {"tropalm":
   {"profile": N}}` on the model, N the `version` in this kit's `body-profile.json` (the file
-  says Cuboidy `"0.12"`). When a later game asks for a clip this profile did not, the check tells it as a
+  says Cuboidy `"0.13"`). When a later game asks for a clip this profile did not, the check tells it as a
   `note:` (`new in this game`), not a fault, and the body plays on as before.
 - **The bow and the guitar** hang on `hand-r`: `draw`, `play` and `pluck` move what holds, and
   the item moves with it. A part named `held_bow` or `held_guitar` (a seat) poses it apart
@@ -71,6 +71,16 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   pictures draw nothing held on such a body; the game does.
 - **The look** is a clip whose clock is the pitch: its time is (pitch + 90) / 100 seconds, 0.9 is
   level, and what it keys is added to the pose.
+- **The face** moves by two clips laid last, over everything, as the look is: what they key is
+  added (`rot`, `pos`), multiplied (`scale`), and `visible` taken where they key it. `blink`
+  plays once through when the game says, a blink every few seconds: eyes open at its start and
+  its end, shut in its middle, which the game holds while the body sleeps; it is short (the
+  standard body's is 0.15 s). `talk` is 1.0 s long and its clock is how far open the mouth is,
+  0 shut, 1 open all the way, following the voice. A drawing shown only by a clip -- the shut
+  eyes, an open mouth -- is a part of its own with `"visible": false` on it (hidden at rest, so
+  no picture and no other clip shows it) that the clip shows; the standard body swaps `eyes_f0`
+  and `eyes_f1` and scales `mouth_opening` down into its top edge. A body with nothing to move
+  still has both, empty: `{"duration": 1.0, "loop": false, "parts": {}}`.
 - **Eating and drinking** bring the `hand-r` grip to the mouth. A body whose mouth is not the
   middle of its face (a beak's tip, a snout) may publish a socket named `mouth` there. Where the
   grip is off the mouth, the check says so in a note.

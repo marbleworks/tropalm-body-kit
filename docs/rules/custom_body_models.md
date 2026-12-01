@@ -16,8 +16,11 @@ what it found.
   written inline (SPEC 6.13), the palette inline. The one files the game writes (the editor
   button, the kit) say 0.12.
   A manifest that points at other files is refused (`CuboidyModelImport`, Not one file).
-- **At most 256 KB** to load (`ModelStore.MaxBytes`). **Keep it to 80 KB**: the editor on
+- **At most 2 MB** to load (`ModelStore.MaxContentBytes`). **Keep it to 680 KB**: the editor on
   cuboidy.com writes a file back indented, about three times larger.
+- It travels compressed, and **at most 256 KB** so (`ModelStore.MaxCarriedBytes`): a body of
+  drawn shapes compresses eight to eleven times, one whose every cell is a colour picked at
+  random under three, and the host refuses it past that.
 - Stand on y = 0, centred on x = 0, z = 0, facing -Z, 16 voxels a block (`EntityViews`).
 
 ## 2. Size against the box
@@ -60,7 +63,7 @@ looks at part names.
 
 | name | what the game does with it |
 |---|---|
-| `head` | **A person's hair is hung on it** unless the body has a part named `hair...`; **a face is drawn on it** if its cells carry `skin` and the body declares no `eyes`. A spectator's body is drawn as this part alone. A body with no `look` clip has it pitched with the look (5.2) |
+| `head` | **A person's hair is hung on it** unless the body has a part named `hair...`; **a face is drawn on it** if its cells carry `skin` and the body declares no `eyes`. A spectator's body is drawn as this part and what hangs on it. A body with no `look` clip has it pitched with the look (5.2) |
 | `foot-r`, `foot-l` | **Footsteps**, on a body that gives no part a `stepAt` (3.1): the walk puts the right down at the start of its stride and the left halfway, and the step sounds from the ground under that foot (`FigureRig.DefaultSteps`). Each one the body has sounds |
 | `torso`, `hips`, `arm-*`, `forearm-*`, `thigh-*`, `shin-*`, `foot-*` | **Clothes** hang on these, unless the body dresses itself (an `outfit` region, section 8) |
 | `arm-r` | **The game turns it with the look** while the body stands, walks or falls, if `hand-r` hangs under it and the body's look clips move nothing from `hand-r`'s part up (`FigureRig.TurnsArmWithLook`), as the person's. A held block raised before the eye in first person and a blow's flinch turn it on any body |
@@ -156,6 +159,8 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | required (4) |
 | `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
 | `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
+| `blink` | a blink every few seconds, held at its middle while the body sleeps or lies (5.3) | face, last of all | the body's own (0.15) | the eyes never shut | required (5) |
+| `talk` | always: its clock is how far open the mouth is (5.3) | face, last of all | **1.0** | nothing of it moves as it talks | required (5) |
 
 **Every clip the game ships a motion for is required**, but `look_hold`, which the standard
 body does not have. Each is played by something a person or a companion does in play; without
@@ -234,6 +239,34 @@ the sword come down with the view. Without it the body looks by `look` holding o
   `1.38` and `1.8`; it has no `look_hold`, the game turning its `arm-r` (section 3).
 - The flamingo's `look_hold`: `spout` -110, `neck` -10, `bird-head` -40 straight down; -40,
   -10, -30 at 45 down; level at 0; `neck` +20 and `bird-head` +40 from 30 up.
+
+### 5.3 The face
+
+**`blink` and `talk` move the face**, every body's, the standard one's included: they are laid
+last, over every other layer and the look, what they key added (`rot`, `pos`) or multiplied
+(`scale`), and `visible` taken where they key it (`FigureFaceClips`). **`blink` says what a blink
+looks like; when it plays is the game's**: one in each four seconds, at a moment drawn from the
+body and the clock, the same on every screen, played once through from its start; between
+blinks it is drawn at its start, and while the body sleeps or lies it is held at its middle. So
+the eyes are open at its start and its end and shut in its middle. **`talk` is 1.0 long and its
+clock is how far open the mouth is**: 0 shut, as at rest, and 1 open all the way, following the
+voice; a `talk` of another length is a warning.
+
+**A drawing only a face clip shows is a part of its own, hidden at rest** (`"visible": false`,
+Cuboidy 0.13): the shut eyes a blink swaps in, an open mouth. Hidden, it is in no picture and in
+no other clip, so tools draw one face and not two stacked. A body with no face to move has both
+clips empty (`"parts": {}`).
+
+- The person's: its face is drawn in `eyes_f0`, `eyes_f1` (hidden at rest), `mouth_opening` and
+  `mouth_lip` (both hidden at rest, a sixteenth deep in front of the face, the opening's pivot on
+  its top edge); `blink` (0.15) shows `eyes_f1` in place of `eyes_f0` from 0.001 to its end;
+  `talk` scales `mouth_opening` from 0 to 1 high and slides `mouth_lip` from 1 up to 0, both shown
+  from 0.001. The eyes, mouth and cheeks a person chooses are drawn into those parts
+  (`character_outfits.md`, "the body's own parts draw it").
+- The fridge penguin: white lids in front of its eyes shown by `blink`; its lower beak a part of
+  its own that `talk` turns down 30 degrees. The flamingo: its side eyes a pair of drawings as the
+  person's; the back of its beak a jaw that `talk` swings back 28 degrees. The cat and the
+  seahorse: their eye parts squashed to 0.15 high in the middle of `blink`; `talk` empty.
 
 ## 6. Idle
 

@@ -37,7 +37,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "vendor"))
 
 import check  # noqa: E402
-from cuboidy.animation import AnimationTrack, InlineAnimation, Keyframe  # noqa: E402
+from cuboidy.animation import AnimationTrack, InlineAnimation, Keyframe, Pose, sample_animation  # noqa: E402
+from cuboidy.geometry.types import Vec3  # noqa: E402
 from cuboidy.model import CuboidyModel  # noqa: E402
 from cuboidy.profile import run_profile  # noqa: E402
 from cuboidy.render.font import draw_text, text_width  # noqa: E402
@@ -114,7 +115,27 @@ def pose_for(body: check.Body, scene: Mapping, pitch: float):
             once_time = bite_time(body, name) if layer["time"] == "bite" else float(layer["time"])
             played.append(f"{name} at {check.number(once_time, 2)} s")
     pose = body.pose_of(base, base_time, once, once_time, pitch, holding=holding, crouch=crouch)
+    lay_face(body, pose)
     return pose, played
+
+
+def lay_face(body: check.Body, pose: Dict[str, Pose]) -> None:
+    """The face layer laid last, as the game lays it between blinks with the mouth shut: the body's
+    blink and talk at 0, each Euler angle and offset added, each scale multiplied, and the
+    visibility the clip's where it keys it -- so a body whose blink swaps two drawings of its eyes
+    shows the open one only."""
+    for name in ("blink", "talk"):
+        clip = body.model.clips.get(name)
+        if clip is None:
+            continue
+        for part, c in sample_animation(clip, 0.0, body.model.rest_visible).items():
+            p = pose.get(part) or body.rest(part)
+            keyed = any(k.visible is not None for k in clip.parts[part].keys.values())
+            pose[part] = Pose(
+                Vec3(p.rot[0] + c.rot[0], p.rot[1] + c.rot[1], p.rot[2] + c.rot[2]),
+                Vec3(p.pos[0] + c.pos[0], p.pos[1] + c.pos[1], p.pos[2] + c.pos[2]),
+                Vec3(p.scale[0] * c.scale[0], p.scale[1] * c.scale[1], p.scale[2] * c.scale[2]),
+                c.visible if keyed else p.visible)
 
 
 def bite_time(body: check.Body, clip: str) -> float:

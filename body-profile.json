@@ -1,6 +1,6 @@
 {
   "format": "body-profile",
-  "version": 4,
+  "version": 5,
   "about": "What a game asks of a body a person wears: written by the game from its own code (Tropalm.Headless `body profile`), never by hand. Lengths in voxels, times in seconds, angles in degrees, pitch up positive.",
   "game": "tropalm",
   "rulesDoc": "docs/rules/custom_body_models.md",
@@ -13,7 +13,7 @@
   "file": {
     "oneFile": true,
     "what": "one Cuboidy manifest with every part's shape, every clip and the palette written in it; a manifest that names other files is refused",
-    "maxBytes": 262144,
+    "maxBytes": 2097152,
     "stands": "on y = 0, centred on x = 0 and z = 0, facing -z"
   },
   "box": {
@@ -229,6 +229,32 @@
       "fallback": null,
       "without": "the game squashes the body to the crouched box's height about the ground it stands on"
     },
+    "blink": {
+      "required": "always",
+      "requiredSince": 5,
+      "layer": "face",
+      "loop": false,
+      "length": {
+        "seconds": 0.15,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "its eyes never shut"
+    },
+    "talk": {
+      "required": "always",
+      "requiredSince": 5,
+      "layer": "face",
+      "loop": false,
+      "length": {
+        "seconds": 1,
+        "world": true,
+        "what": "the talk's clock: how far open the mouth is, from shut to open all the way (layers, face)"
+      },
+      "fallback": null,
+      "without": "nothing of it moves as it talks"
+    },
     "cast": {
       "required": "with hand-r",
       "requiredSince": 1,
@@ -397,6 +423,24 @@
         "pitchMax": 90
       },
       "what": "added as the crouch is; without either clip the part named head is pitched with the look, at most 48 either way"
+    },
+    {
+      "layer": "face",
+      "mode": "add",
+      "clips": [
+        "blink",
+        "talk"
+      ],
+      "blink": {
+        "clock": "seconds since the blink began; 0 between blinks; the clip's middle the whole time the body sleeps or lies",
+        "spanSeconds": 4,
+        "what": "one blink falls in each span, at a moment the game draws, the same on every screen; the clip says what a blink looks like: eyes open at its start and its end, shut in its middle"
+      },
+      "talk": {
+        "clock": "how far open the mouth is, 0 shut to 1 open all the way, following the voice",
+        "what": "at 0 the face is as at rest"
+      },
+      "what": "laid last, over every other layer, blink then talk: rot and pos added and scale multiplied as the look's are, and visible taken where the clip keys it; a part shown only by a face clip is hidden at rest (\"visible\": false); an empty clip (\"parts\": {}) is one, for a body with no face to move"
     }
   ],
   "sockets": {
@@ -567,7 +611,7 @@
     }
   },
   "scenes": {
-    "what": "each scene: its layers in order, each a clip at a time in seconds or at \"bite\" (checks.mouth.bite), a clip the body lacks playing its fallback or nothing; the look's pitch, or every one of firstPerson.lookPitches; the item in the hand, on palm-r where its hold is palm and the body publishes it, else on hand-r; and the cameras to see it from. The look layer is laid last in every scene, the arm turned with it where armTurn says",
+    "what": "each scene: its layers in order, each a clip at a time in seconds or at \"bite\" (checks.mouth.bite), a clip the body lacks playing its fallback or nothing; the look's pitch, or every one of firstPerson.lookPitches; the item in the hand, on palm-r where its hold is palm and the body publishes it, else on hand-r; and the cameras to see it from. The look layer is laid over them in every scene, the arm turned with it where armTurn says, and the face layer last, the blink and the talk at 0, as between blinks with the mouth shut",
     "list": [
       {
         "name": "idle",

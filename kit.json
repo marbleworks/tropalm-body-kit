@@ -3,7 +3,7 @@
   "version": 1,
   "game": "tropalm",
   "build": "0.2.0",
-  "profileVersion": 4,
+  "profileVersion": 5,
   "cuboidyVersion": "0.13.0",
   "cuboidyCommit": "172da7754fafd62096886a1aa51600aa4006ce74"
 }

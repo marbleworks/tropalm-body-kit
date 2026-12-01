@@ -163,6 +163,11 @@ class Rules:
         return [(n, c["length"]["ticks"]) for n, c in self.clips.items()
                 if c["length"].get("world") and "ticks" in c["length"]]
 
+    def clock_lengths(self) -> List[Tuple[str, float]]:
+        """The face clips whose length is their clock's: the talk, its clock how far open the mouth is."""
+        return [(n, c["length"]["seconds"]) for n, c in self.clips.items()
+                if c["layer"] == "face" and c["length"].get("world") and "seconds" in c["length"]]
+
     def look_time(self, pitch: float) -> float:
         return (min(max(pitch, self.look_min), self.look_max) - self.look_min) / 100.0
 
@@ -173,6 +178,7 @@ LAYER_WORDS = {
     "once": "a one-shot",
     "crouch": "one instant of changes",
     "look": "the look, its clock the pitch",
+    "face": "a face clip, laid last",
 }
 
 
@@ -223,7 +229,11 @@ class Body:
 
     def sample(self, clip: str, time: float) -> Optional[Dict[str, Pose]]:
         animation = self.model.clips.get(clip)
-        return None if animation is None else sample_animation(animation, time)
+        return None if animation is None else sample_animation(animation, time, self.model.rest_visible)
+
+    def rest(self, part: str) -> Pose:
+        """A part at rest, drawn by its rest visibility (Cuboidy SPEC 6.2)."""
+        return DEFAULT_POSE._replace(visible=self.model.rest_visible(part))
 
     def chain(self, part: str) -> List[str]:
         """The part and every part it hangs from, up to the root."""
@@ -446,9 +456,9 @@ class Body:
 
         once_clip = self.model.clips.get(once) if once is not None else None
         if once_clip is not None:
-            for part, over in sample_animation(once_clip, once_time).items():
+            for part, over in sample_animation(once_clip, once_time, self.model.rest_visible).items():
                 keys = once_clip.parts[part].keys.values()
-                under = pose.get(part, DEFAULT_POSE)
+                under = pose.get(part) or self.rest(part)
                 pose[part] = Pose(
                     over.rot if any(k.rot is not None for k in keys) else under.rot,
                     over.pos if any(k.pos is not None for k in keys) else under.pos,
@@ -456,16 +466,16 @@ class Body:
                     over.visible if any(k.visible is not None for k in keys) else under.visible)
 
         if crouch:
-            _add(pose, self.sample("crouch", 0.0))
+            _add(self, pose, self.sample("crouch", 0.0))
         look_clip = self.playable("look" + HOLD_SUFFIX) if holding else "look"
-        _add(pose, self.sample(look_clip, self.rules.look_time(pitch)))
+        _add(self, pose, self.sample(look_clip, self.rules.look_time(pitch)))
 
         unheld = base[: -len(HOLD_SUFFIX)] if base.endswith(HOLD_SUFFIX) else base
         if self.turns_arm_with_look() and unheld in ("idle", "walk", "sidestep", "fall"):
             arm, forearm = self.rules.arm, self.rules.forearm
             room = self.whole_room() if once_clip is not None else self.arm_room(base, arm, forearm)
-            upper = pose.get(arm, DEFAULT_POSE)
-            lower = pose.get(forearm, DEFAULT_POSE)
+            upper = pose.get(arm) or self.rest(arm)
+            lower = pose.get(forearm) or self.rest(forearm)
             to_shoulder, to_forearm = self.aim_arm(pitch, f32(upper.rot[0]), f32(lower.rot[0]), room)
             pose[arm] = _pitched(upper, to_shoulder)
             pose[forearm] = _pitched(lower, to_forearm)
@@ -478,11 +488,11 @@ class Body:
         return None
 
 
-def _add(pose: Dict[str, Pose], change: Optional[Mapping[str, Pose]]) -> None:
+def _add(body: "Body", pose: Dict[str, Pose], change: Optional[Mapping[str, Pose]]) -> None:
     """`change` added as the game adds the look and the crouch: each Euler angle and offset
     added, each scale multiplied, the visibility left as it was."""
     for part, c in (change or {}).items():
-        p = pose.get(part, DEFAULT_POSE)
+        p = pose.get(part) or body.rest(part)
         pose[part] = Pose(
             Vec3(p.rot[0] + c.rot[0], p.rot[1] + c.rot[1], p.rot[2] + c.rot[2]),
             Vec3(p.pos[0] + c.pos[0], p.pos[1] + c.pos[1], p.pos[2] + c.pos[2]),
@@ -697,6 +707,17 @@ def lengths_rule(body: Body, into: List[Dict]) -> None:
             f"{number(clip.duration, 2)} s, so the clip "
             + ("ends before" if clip.duration < want else "is cut before the end of") + " what the world holds the body in",
             f"{number(want, 2)} s ({ticks} ticks)",
+            f"make \"{name}\" {number(want, 2)} s long", "5", body.rules))
+    for name, want in body.rules.clock_lengths():
+        clip = body.model.clips.get(name)
+        if clip is None or round(clip.duration, 3) == round(want, 3):
+            continue
+        into.append(finding(
+            "warning", "clip-length", None, name, None,
+            f"{number(clip.duration, 2)} s, so the clip "
+            + ("is over before" if clip.duration < want else "is never played to its end, even")
+            + " with the mouth open all the way",
+            f"{number(want, 2)} s (its clock is how far open the mouth is)",
             f"make \"{name}\" {number(want, 2)} s long", "5", body.rules))
 
 
