@@ -1,0 +1,633 @@
+{
+  "format": "body-profile",
+  "version": 3,
+  "about": "What a game asks of a body a person wears: written by the game from its own code (Tropalm.Headless `body profile`), never by hand. Lengths in voxels, times in seconds, angles in degrees, pitch up positive.",
+  "game": "tropalm",
+  "rulesDoc": "docs/rules/custom_body_models.md",
+  "units": {
+    "voxelsPerBlock": 16,
+    "ticksPerSecond": 20,
+    "up": "+y",
+    "forward": "-z"
+  },
+  "file": {
+    "oneFile": true,
+    "what": "one Cuboidy manifest with every part's shape, every clip and the palette written in it; a manifest that names other files is refused",
+    "maxBytes": 262144,
+    "stands": "on y = 0, centred on x = 0 and z = 0, facing -z"
+  },
+  "box": {
+    "width": 10,
+    "height": 28.8,
+    "depth": 9.6,
+    "eye": 21.6,
+    "crouched": {
+      "height": 23.2,
+      "eye": 16
+    },
+    "what": "the collision box the body is drawn over, whatever its shape; the first-person camera stands at the eye on the body's own vertical axis"
+  },
+  "clips": {
+    "idle": {
+      "required": "always",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 4,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it stands in its rest pose"
+    },
+    "walk": {
+      "required": "always",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.8,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it slides along in its rest pose"
+    },
+    "fall": {
+      "required": "always",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it hangs in its rest pose in the air"
+    },
+    "sleep": {
+      "required": "always",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 3.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it stands at rest instead of sleeping"
+    },
+    "lie": {
+      "required": "always",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 3.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it stands at rest in a bed"
+    },
+    "attack": {
+      "required": "always",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 0.32,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "nothing moves when it swings"
+    },
+    "eat": {
+      "required": "always",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 1.3,
+        "ticks": 26,
+        "world": true
+      },
+      "fallback": null,
+      "without": "nothing moves while it eats"
+    },
+    "drink": {
+      "required": "always",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 1.4,
+        "ticks": 28,
+        "world": true
+      },
+      "fallback": null,
+      "without": "nothing moves while it drinks"
+    },
+    "drink_hands": {
+      "required": "always",
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1.4,
+        "ticks": 28,
+        "world": true
+      },
+      "fallback": null,
+      "without": "the arms go on walking while it drinks from the water"
+    },
+    "wave": {
+      "required": "always",
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1.6,
+        "ticks": 32,
+        "world": true
+      },
+      "fallback": null,
+      "without": "the arms go on walking through the emote"
+    },
+    "clap": {
+      "required": "always",
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1.6,
+        "ticks": 32,
+        "world": true
+      },
+      "fallback": null,
+      "without": "the arms go on walking through the emote"
+    },
+    "cheer": {
+      "required": "always",
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1.5,
+        "ticks": 30,
+        "world": true
+      },
+      "fallback": null,
+      "without": "the arms go on walking through the emote"
+    },
+    "look": {
+      "required": "always",
+      "layer": "look",
+      "loop": false,
+      "length": {
+        "seconds": 1.8,
+        "world": true,
+        "what": "the look's clock: the pitch from straight down to straight up (layers, look)"
+      },
+      "fallback": null,
+      "without": "only a part named head turns to where it looks, by a person's 48 degrees"
+    },
+    "cast": {
+      "required": "with hand-r",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 0.5,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "nothing moves when it casts a rod"
+    },
+    "reel": {
+      "required": "with hand-r",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 0.35,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "nothing moves when it reels a rod in"
+    },
+    "idle_hold": {
+      "required": "optional",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 4,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": "idle",
+      "without": "it plays \"idle\" holding it"
+    },
+    "walk_hold": {
+      "required": "optional",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.8,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": "walk",
+      "without": "it plays \"walk\" holding it"
+    },
+    "fall_hold": {
+      "required": "optional",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": "fall",
+      "without": "it plays \"fall\" holding it"
+    },
+    "sidestep": {
+      "required": "optional",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it plays \"walk\" whichever way it goes"
+    },
+    "sidestep_hold": {
+      "required": "optional",
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": "sidestep",
+      "without": "it plays \"sidestep\" holding it"
+    },
+    "play": {
+      "required": "optional",
+      "layer": "hands",
+      "loop": true,
+      "length": {
+        "seconds": 1,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "the arms go on walking while it plays (asked of a body with a held_guitar seat)"
+    },
+    "pluck": {
+      "required": "optional",
+      "layer": "once",
+      "loop": false,
+      "length": {
+        "seconds": 0.18,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "nothing moves for each note (asked of a body with a held_guitar seat)"
+    },
+    "draw": {
+      "required": "optional",
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "the arms go on walking while it draws a bow (asked of a body with a held_bow seat)"
+    },
+    "crouch": {
+      "required": "optional",
+      "layer": "crouch",
+      "loop": false,
+      "length": {
+        "world": false,
+        "what": "one instant: its keys at 0.0 are read and nothing else"
+      },
+      "fallback": null,
+      "without": "the game squashes the body to the crouched box's height about the ground it stands on"
+    },
+    "look_hold": {
+      "required": "optional",
+      "layer": "look",
+      "loop": null,
+      "length": {
+        "seconds": 1.8,
+        "world": true,
+        "what": "the look's clock: the pitch from straight down to straight up (layers, look)"
+      },
+      "fallback": "look",
+      "without": "it plays \"look\" holding it"
+    }
+  },
+  "layers": [
+    {
+      "layer": "base",
+      "mode": "pose",
+      "what": "the clip at its time is the whole pose: a part it does not key stands at rest",
+      "holding": "while something is held the clip named with \"_hold\" plays, or the clip without it where the body has none"
+    },
+    {
+      "layer": "hands",
+      "mode": "over",
+      "what": "for each part the clip keys, each of rot, pos, scale and visible it keys replaces what the layers before drew; the rest is left as they drew it"
+    },
+    {
+      "layer": "once",
+      "mode": "over",
+      "what": "for each part the clip keys, each of rot, pos, scale and visible it keys replaces what the layers before drew; the rest is left as they drew it"
+    },
+    {
+      "layer": "crouch",
+      "mode": "add",
+      "clip": "crouch",
+      "time": 0,
+      "what": "rot and pos added to what the layers before drew, scale multiplied, by how far into the crouch the body is; visible not read"
+    },
+    {
+      "layer": "look",
+      "mode": "add",
+      "clip": "look",
+      "holding": "look_hold",
+      "clock": {
+        "of": "pitch",
+        "time": "(pitch + 90) / 100",
+        "level": 0.9,
+        "pitchMin": -90,
+        "pitchMax": 90
+      },
+      "what": "added as the crouch is; without either clip the part named head is pitched with the look, at most 48 either way"
+    }
+  ],
+  "sockets": {
+    "hand-r": {
+      "what": "everything held hangs on it: a tool by its grip, and what rests on a palm too where the body publishes no palm-r; a body without it holds nothing visibly",
+      "turned": "+y up and -z forward in the carry"
+    },
+    "palm-r": {
+      "what": "what rests on an open hand hangs on it instead of hand-r",
+      "turned": "+y up and -z forward in the carry"
+    },
+    "mouth": {
+      "what": "the middle of the mouth: the food is measured against it at the bite; without it the middle of the front face of the part the body looks with is taken"
+    }
+  },
+  "seats": {
+    "prefix": "held_",
+    "what": "a part named held_<item> holds that item instead of the hand: whenever it is held when the part hangs under a part a hand socket is on, otherwise only while it is played or drawn"
+  },
+  "heldItem": {
+    "packageScale": 0.5,
+    "blockScale": 0.3333,
+    "clearOfTheHand": 1.01,
+    "what": "an item drawn from its own package is hung by its origin on the socket at this scale of its own voxels (docs/rules/item_orientation.md)"
+  },
+  "armTurn": {
+    "arm": "arm-r",
+    "forearm": "forearm-r",
+    "maxShoulder": 56,
+    "maxForearm": 34,
+    "when": "the socket hand-r hangs under arm-r and neither \"look\" nor \"look_hold\" keys a part from hand-r's part up to the root",
+    "what": "the game turns the arm and its forearm with the look on top of the look layer: within the room the base clip leaves them, and by the look's whole reach under a one-shot"
+  },
+  "firstPerson": {
+    "camera": "first-person",
+    "draws": "the parts the body marks firstPerson (extensions), or, where it marks none, the parts the hand sockets are on; what hangs under them, and the seats; nothing else of the body",
+    "handSockets": [
+      "hand-r",
+      "palm-r"
+    ],
+    "lookPitches": [
+      -89.99,
+      -75,
+      -60,
+      -45,
+      -30,
+      -15,
+      0,
+      15,
+      30,
+      45,
+      60,
+      75,
+      89.99
+    ],
+    "standardBody": {
+      "gripInViewAt": [
+        -89.99,
+        -75,
+        -60,
+        -45,
+        -30,
+        -15,
+        0,
+        15,
+        45,
+        60
+      ],
+      "nearestGrip": 7.7,
+      "what": "the pitches at which the standard body's grip in \"idle_hold\" is in the frame, and the nearest it comes to the eye at them"
+    }
+  },
+  "checks": {
+    "mouth": {
+      "clips": [
+        "eat",
+        "drink"
+      ],
+      "socket": "mouth",
+      "without": "the middle of the front face of the part the body looks with",
+      "bite": "the tick of the clip at which the grip comes nearest the mouth",
+      "sidewaysMax": 2,
+      "sidewaysClips": [
+        "eat"
+      ],
+      "frontMin": -0.5,
+      "frontMax": 4
+    },
+    "idleStill": {
+      "clip": "idle",
+      "maxTurn": 1,
+      "what": "how far the part the body looks with may turn in the world over the clip"
+    },
+    "looksWith": "the part \"look\" keys furthest down the rig, or, without it, the part named head"
+  },
+  "footsteps": {
+    "clips": [
+      "walk",
+      "sidestep"
+    ],
+    "default": [
+      {
+        "part": "foot-r",
+        "at": 0
+      },
+      {
+        "part": "foot-l",
+        "at": 0.5
+      }
+    ],
+    "what": "while the walk plays, a step sounds from the ground under a part's pivot as the stride passes where that part lands (0 its start, 1 its end, which is its start again); the walk and the sidestep share one stride, each run the other way round from its middle; the parts the body gives stepAt (extensions), or, where it gives none, those of the default it has"
+  },
+  "extensions": {
+    "namespace": "tropalm",
+    "on": "part",
+    "fields": {
+      "firstPerson": {
+        "type": "boolean",
+        "what": "true: first person draws this part and what hangs under it (firstPerson.draws)"
+      },
+      "stepAt": {
+        "type": "number, or array of numbers",
+        "min": 0,
+        "max": 1,
+        "what": "where in the stride this part lands (footsteps): one place, or a list of one or more for a part that lands more than once a stride"
+      }
+    },
+    "what": "the game's own fields on a part, under extensions.tropalm (Cuboidy SPEC 6.16), each optional; a value of the wrong type or out of range, and a field that is none of these, is left out and the check names it in a note, and the body loads"
+  },
+  "cameras": {
+    "front": {
+      "projection": "orthographic",
+      "azimuth": 0,
+      "elevation": 0
+    },
+    "side": {
+      "projection": "orthographic",
+      "azimuth": 90,
+      "elevation": 0
+    },
+    "first-person": {
+      "projection": "perspective",
+      "at": [
+        0,
+        21.6,
+        0
+      ],
+      "facing": "-z, pitched by the scene's look",
+      "verticalFov": 60,
+      "aspect": 1.7778,
+      "near": 0.8
+    }
+  },
+  "scenes": {
+    "what": "each scene: its layers in order, each a clip at a time in seconds or at \"bite\" (checks.mouth.bite), a clip the body lacks playing its fallback or nothing; the look's pitch, or every one of firstPerson.lookPitches; the item in the hand, on palm-r where its hold is palm and the body publishes it, else on hand-r; and the cameras to see it from. The look layer is laid last in every scene, the arm turned with it where armTurn says",
+    "list": [
+      {
+        "name": "idle",
+        "layers": [
+          {
+            "layer": "base",
+            "clip": "idle",
+            "time": 0
+          }
+        ],
+        "look": 0,
+        "item": null,
+        "cameras": [
+          "front",
+          "side"
+        ]
+      },
+      {
+        "name": "carry",
+        "layers": [
+          {
+            "layer": "base",
+            "clip": "idle_hold",
+            "time": 0
+          }
+        ],
+        "look": "firstPerson.lookPitches",
+        "item": {
+          "key": "tropalm:iron_sword",
+          "hold": "grip"
+        },
+        "cameras": [
+          "first-person",
+          "front",
+          "side"
+        ]
+      },
+      {
+        "name": "eat",
+        "layers": [
+          {
+            "layer": "base",
+            "clip": "idle_hold",
+            "time": 0
+          },
+          {
+            "layer": "once",
+            "clip": "eat",
+            "time": "bite"
+          }
+        ],
+        "look": 0,
+        "item": {
+          "key": "tropalm:cooked_fish",
+          "hold": "palm"
+        },
+        "cameras": [
+          "front",
+          "side",
+          "first-person"
+        ]
+      },
+      {
+        "name": "drink",
+        "layers": [
+          {
+            "layer": "base",
+            "clip": "idle_hold",
+            "time": 0
+          },
+          {
+            "layer": "once",
+            "clip": "drink",
+            "time": "bite"
+          }
+        ],
+        "look": 0,
+        "item": {
+          "key": "tropalm:water_bottle_clean",
+          "hold": "grip"
+        },
+        "cameras": [
+          "front",
+          "side",
+          "first-person"
+        ]
+      },
+      {
+        "name": "crouch",
+        "layers": [
+          {
+            "layer": "base",
+            "clip": "idle",
+            "time": 0
+          },
+          {
+            "layer": "crouch",
+            "clip": "crouch",
+            "time": 0
+          }
+        ],
+        "look": 0,
+        "item": null,
+        "cameras": [
+          "front",
+          "side"
+        ]
+      }
+    ]
+  }
+}

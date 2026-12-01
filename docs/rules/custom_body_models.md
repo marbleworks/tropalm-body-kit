@@ -1,0 +1,231 @@
+# Custom body models
+
+For whoever makes a body a person can wear from the look editor's Custom models tab: the
+sample makers today, players later. Written in English, like the asset briefs, because it is
+handed to makers.
+
+A body is free in its shape, its colours, its motion and **how it holds things**: a hand, a
+beak, a tail wrapped round the hilt, a wing are all fine ways to hold a sword. The rules below
+say what a player sees the body do, and the few names a body may choose to answer to. A body
+that breaks one still loads; the game draws what it can, and the body check (section 9) says
+what it found.
+
+## 1. The file
+
+- One Cuboidy file (0.11, or 0.12 to carry the game's own fields, 3.1), every part's shape
+  written inline (SPEC 6.13), the palette inline. The one files the game writes (the editor
+  button, the kit) say 0.12.
+  A manifest that points at other files is refused (`CuboidyModelImport`, Not one file).
+- **At most 256 KB** to load (`ModelStore.MaxBytes`). **Keep it to 80 KB**: the editor on
+  cuboidy.com writes a file back indented, about three times larger.
+- Stand on y = 0, centred on x = 0, z = 0, facing -Z, 16 voxels a block (`EntityViews`).
+
+## 2. Size against the box
+
+The body is drawn over a person's collision box, which does not change with the model
+(`AgentDefaults`): **10 wide, 28.8 tall, 9.6 deep** in voxels (0.625 x 1.8 x 0.6 blocks). The
+**eye is at 21.6** (1.35 blocks) on the body's own vertical axis, and the first-person camera
+stands there, not in the model's head. Crouching, the box is 23.2 tall and the eye comes down
+by the same 5.6.
+
+Stay near the box: taller and the head goes through a ceiling the box fits under; much smaller
+and the body floats or a wall stops it short of touching.
+
+## 3. Names a body may answer to
+
+None is required. Each one a body has brings what the right-hand column says, and nothing else
+looks at part names.
+
+| name | what the game does with it |
+|---|---|
+| `head` | **A person's hair is hung on it** unless the body has a part named `hair...`; **a face is drawn on it** if its cells carry `skin` and the body declares no `eyes`. A spectator's body is drawn as this part alone. A body with no `look` clip has it pitched with the look (5.2) |
+| `foot-r`, `foot-l` | **Footsteps**, on a body that gives no part a `stepAt` (3.1): the walk puts the right down at the start of its stride and the left halfway, and the step sounds from the ground under that foot (`FigureRig.DefaultSteps`). Each one the body has sounds |
+| `torso`, `hips`, `arm-*`, `forearm-*`, `thigh-*`, `shin-*`, `foot-*` | **Clothes** hang on these, unless the body dresses itself (an `outfit` region, section 8) |
+| `arm-r` | **The game turns it with the look** while the body stands, walks or falls, if `hand-r` hangs under it and the body's look clips move nothing from `hand-r`'s part up (`FigureRig.TurnsArmWithLook`), as the person's. A held block raised before the eye in first person and a blow's flinch turn it on any body |
+| `held_<item>` | A **seat**: where that item is hung instead of the hand (`held_bow`, `held_guitar`; `HeldItemRoute.SeatOf`). Under a part a hand socket is on, it holds the item whenever it is held; anywhere else, only while it is played or drawn |
+| `hair...`, `outfit...` | The body's own hair and outfit sets; the game then hangs none of its own |
+
+### 3.1 Saying it on the part
+
+A part may carry the game's own fields under `extensions.tropalm` (Cuboidy SPEC 6.16). Every
+field is optional; a body without them is drawn and heard as the names above say.
+
+```json
+{"name": "tail-tip", "parent": "tail-2", "geometry": {...},
+ "extensions": {"tropalm": {"firstPerson": true, "stepAt": 0.5}}}
+```
+
+| field | value | what the game does with it |
+|---|---|---|
+| `firstPerson` | `true` or `false` | **First person draws this part** and what hangs under it, with the seats and what is held (4). Mark every part you want seen: once any part is marked, only the marked ones are drawn. A body that marks none is drawn by the parts its hand sockets are on |
+| `stepAt` | a number from 0 to 1, or a list of them | **This part lands** at that share of the walk's stride, 0 its start and 1 its end (which is its start again), and a step sounds from the ground under its pivot. A list is a step at each place in it, for a part that lands more than once a stride (`[0, 0.5]`). The walk and the sidestep share the stride; backwards and to the left, each runs the other way round from its middle. Once any part has one, only those parts sound; a body that gives none steps on `foot-r` and `foot-l` (3) |
+
+A value of the wrong type or out of range is left out, and so is a field the game does not
+read (a misspelt `firstperson` or `stepat`); the body check names each in a note (9). The body
+loads all the same. The shipped person, the guide and the three samples that hold with an arm
+mark their two forearms `firstPerson`; the saxophone seahorse, which has no feet and hops on its
+saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`.
+
+## 4. Holding things
+
+- **Publish `hand-r`**, a socket on whatever the body holds things with (`"sockets": {"hand-r":
+  {"part": "beak", "socket": "grip"}}`). Everything held hangs on it: a tool by the point its
+  grip closes on, food and things that rest on a palm by the middle of their bottom
+  (`docs/rules/item_orientation.md`). A body may also publish `palm-r` for those. **A body with
+  no `hand-r` holds nothing visibly.**
+- **Turn the socket so that in the carry its +Y is up and its -Z forward**: items are drawn as
+  held, so a socket standing straight stands every item straight.
+- **The carry** is `idle_hold`, `walk_hold` and `fall_hold` if the body has them, and `idle`,
+  `walk` and `fall` while it holds something if not (5).
+- **What is held follows the look** by the body's own `look_hold` (5.2), or by `look` without
+  one; on a body whose hand hangs under `arm-r`, by the game turning that arm (section 3).
+- **First person shows the parts the body marks `firstPerson` (3.1)**, or, where it marks none,
+  the parts the hand sockets are on, with what hangs under them and the seats, and nothing else
+  of the body. Whether what is held, or what holds it, is in view, and
+  where, is **the maker's choice**: the hotbar already says what is held. The body check tells
+  where it is against the standard body's (section 9). The person's: its fist in the lower
+  right, the grip 24 degrees right of and 28 below the middle of the view looking level, in view
+  from straight down to 15 up and at 45 and 60 up, 7.7 voxels from the eye at the nearest.
+
+## 5. Clips
+
+Clips are found by name. **Only the `_hold` variants fall back** (to the clip without the
+suffix, `LocomotionClips.Fallback`). Every other clip that is missing leaves the body in its
+rest pose (a base clip), or does nothing (a one-shot or a hands clip).
+
+| clip | when the game plays it | layer | length | if missing | |
+|---|---|---|---|---|---|
+| `idle` | standing still | base, loop | 4.0 | rest pose | required |
+| `walk` | moving over the ground; run faster with speed | base, loop | 0.8, right foot down at 0, left at half | slides at rest | required |
+| `fall` | off the ground | base, loop | 0.6 | rest pose in the air | required |
+| `idle_hold`, `walk_hold`, `fall_hold` | the same, something held | base, loop | as the base | the base clip | optional |
+| `sidestep`, `sidestep_hold` | moving to the side or backward, blended into the walk | base, loop | 0.6 | the walk | optional |
+| `sleep` | after two minutes of nothing | base, loop | 3.6 | stands at rest | required |
+| `lie` | in a bed | base, loop | 3.6 | stands at rest in the bed | required |
+| `attack` | every swing: a blow, a block broken, a tool used | one-shot | 0.32 to 0.5 | nothing moves | required |
+| `eat` | a meal begun (`EatingComponent`) | one-shot | **1.3** (26 ticks) | nothing moves | required |
+| `drink` | a drink begun with something held | one-shot | **1.4** (28 ticks) | nothing moves | required |
+| `drink_hands` | a drink from the water with nothing held | hands | **1.4** | the arms go on walking | required |
+| `wave`, `clap`, `cheer` | the emotes, from the wheel or a companion | hands | 1.6, 1.6, 1.5 | the arms go on walking | required |
+| `cast`, `reel` | a fishing rod cast and pulled in | one-shot | 0.5, 0.35 | nothing moves | required with `hand-r` |
+| `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | optional, with `held_guitar` |
+| `draw` | drawing a bow | hands | 1.0 | the arms go on walking | optional, with `held_bow` |
+| `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | optional |
+| `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
+| `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
+
+**Why these are required**: each is played by something any person or companion does in
+ordinary play, and none has a fallback; without one the body stands still where it should eat,
+swing or wave. The optional ones fall back to something that works on any shape.
+
+- **A one-shot or a hands clip names only the parts it moves**; the parts it leaves out go on
+  with the clip under it (`FigureAnimator.Lay`).
+- **`attack`, `eat`, `drink`, `cast` and `reel` start and end on the carry**: they are laid
+  over a body holding something.
+- **The lengths of `eat`, `drink`, `drink_hands` and the emotes are the world's**; a shorter
+  clip ends before the meal does, a longer one is cut.
+
+### 5.1 The crouch
+
+**`crouch` is one instant of changes, not a pose**: what the game adds to whatever the other
+clips draw while the body crouches, eased in and out over 0.12 s. A key's `rot` and `pos` are
+**added** to the part's, its `scale` **multiplies** it; `visible` is not read. One key, at `0.0`.
+
+- **Bring the top down to the crouched box**: 23.2 voxels, 5.6 under the standing 28.8.
+- **Keep everything at or above the ground**: what comes down folds, bends or shortens.
+- **Keep the head facing where it faced**: a body that leans forward turns its head back by as
+  much.
+- The person's (`agent/anims/crouch.json`): `root` pos -4.9, `torso` rot -25, `head` rot +25,
+  each `thigh` +70, `shin` -110, `foot` +40.
+
+**A body without `crouch` is squashed to the crouched box** about the ground it stands on.
+What it holds is not squashed.
+
+### 5.2 The look
+
+**`look` is a clip whose clock is the pitch**: the game samples it at `(pitch + 90) / 100`, so
+0 is straight down, 0.9 level and 1.8 straight up, and adds its keys to what the other layers
+drew, as the crouch's are. It turns the part the body looks with, **whatever it is called**,
+as far as that body's neck goes: key it level at `0.9`, follow the pitch to where it stops,
+and hold there to the ends. A long neck can share the turn between its parts.
+
+**`look_hold` is the look while something is held**, crossfaded in and out with the carry.
+It is how a body that holds with its beak, its tail or its whole neck carries what it holds to
+where it looks: the flamingo's bends its spout neck forward as it looks down, so the beak and
+the sword come down with the view. Without it the body looks by `look` holding or not.
+
+- The person's (`agent/anims/look.json`): `head` -48 at `0.0` and `0.42`, 0 at `0.9`, +48 at
+  `1.38` and `1.8`; it has no `look_hold`, the game turning its `arm-r` (section 3).
+- The flamingo's `look_hold`: `spout` -110, `neck` -10, `bird-head` -40 straight down; -40,
+  -10, -30 at 45 down; level at 0; `neck` +20 and `bird-head` +40 from 30 up.
+
+## 6. Idle
+
+**`idle` breathes and does nothing else**: the body rises and settles over its four seconds and
+its arms may open a little with it. **The part it looks with stays still**, whatever would turn
+it, its own track or what it hangs on: the game already turns it to where the body looks, and
+an idle that turns it too reads as a tic. **A turn in the idle shows in play too**, not only in
+the preview: the look is added to the idle's pose, so a head the idle turns from side to side
+turns so in the world, seen from outside in third person or by anyone else. The body check
+tells a turn in a note, and marks nothing (9).
+
+## 7. Eating and drinking
+
+- **`eat`: the food comes to the mouth**: at the bite what is held is at the mouth, the head
+  dipping to it for each bite. The person's: its grip 4 below the mouth and 3 in front of the
+  face, two bites. Where the grip is off the mouth at the bite, the body check says so in a note
+  and marks nothing (9).
+- **`drink`: the bottle's neck at the lips**, the head tipped back for the swallows.
+- **`drink_hands`: water cupped up to the mouth**, the head dipping into it.
+- **A body may publish `mouth`**, a socket at the middle of its mouth (`"sockets": {"mouth":
+  {"part": "bird-head", "socket": "mouth"}}`). It is optional: the body check (section 9)
+  measures the food against it at the bite, and without it takes the mouth to be in the middle
+  of the front face of the part the body looks with, which is not where a beak's or a snout's
+  mouth is.
+
+## 8. Regions
+
+Cells (or whole parts) marked with a region take the person's chosen colour (Cuboidy SPEC
+7.13, `AppearanceRoles`):
+
+| region | colour | what else it does |
+|---|---|---|
+| `skin` | skin | on `head`, makes it a bare head the game draws a face on |
+| `hair` | hair | |
+| `outfit` (and `bottoms`) | outfit | **the body dresses itself**: no outfit and no shoes are hung on it (`WardrobeRegistry.DressesItself`) |
+| `eyes` | eye colour | **the body draws its own face**: no eyes, mouth or cheeks are drawn on it (`WardrobeRegistry.DrawsOwnFace`) |
+
+A body with no region keeps every colour as painted.
+
+**A body is first worn as you painted it.** Until a person picks a colour for a region while
+wearing your body, that region shows the colour you painted it in. A colour a person picks
+while wearing your body is kept for your body alone (`AuthoredRosterStore.WearBody`,
+`AuthoredAgent.Looks`).
+
+## 9. Checking a body
+
+1. The cuboidy tools (`cuboidy/ts/packages/core/dist/cli`): `cuboidy-lint --strict` with no
+   errors; `cuboidy-clash` over every clip; `cuboidy-gif` of each clip.
+2. In the engine, worn from the Custom models tab: idle from the front; first person holding a
+   sword and food, looking down, level and up; a swing; eat and drink, from the front and from
+   inside; crouch and walk, empty-handed and holding.
+3. **The body check** (`Tropalm.Render.Figures.BodyCheck`, whose constants are these rules'
+   numbers): `Tropalm.Headless`, at its prompt, `body check <folder | file.json>` prints one line
+   per finding (rule, part, clip, time, measured, expected, change) and one per note, and exits
+   non-zero on a fault. `body check --json <folder | file.json>` prints the same as one JSON
+   document with the numbers they were judged from, and `body profile <standard body folder>`
+   prints these rules as data (`Tropalm.Godot/Kit/body-profile.json`).
+   - **Fault**: a required clip missing (5). The card wears the warning triangle.
+   - **Warning**: a length that is not the world's (5): the food stays in the hand after the
+     clip, or the motion is cut. The card wears the (i).
+   - **Note**: the food off the mouth at the bite (7); the part the body looks with turning over
+     the idle (6); what first person shows against the standard body (4): what is held out of
+     the view looking level, or at a pitch where the person's is in it; held nearer the eye than
+     the person's; nothing of what first person draws of the body in view; and a value or a
+     field of the game's own that was left out (3.1). These are for the maker to read, and mark
+     nothing.
+
+   A body is worn whatever its card says. Where the mouth is: the body's `mouth` socket (7), or
+   without one the middle of the front face of the part the body looks with; the check measures
+   the grip within 2 of it sideways and between half a voxel behind and 4 in front of it at the
+   bite.

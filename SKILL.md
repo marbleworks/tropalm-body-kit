@@ -1,0 +1,81 @@
+---
+name: tropalm-body-kit
+description: Make a new body a player wears in the game Tropalm (one Cuboidy voxel model file) from what the person describes, check it the way the game does, and look at it the way the game will show it.
+---
+
+# Tropalm body kit
+
+You are making one new file: a body a player loads on the Custom models tab of Tropalm and walks,
+eats, swings and looks around in. It is a Cuboidy model (`vendor/authoring.md` is Cuboidy's own
+guide to making one well: read it first). This file adds only what Tropalm asks.
+
+The shape, the colours, the motion and **how the body holds things are the maker's**: a hand, a
+beak, a tail wrapped round the hilt, a wing are all fine. Do what the person asks for; the game
+asks for little.
+
+## The loop
+
+1. **Decide** from the person's words the shape, the parts and how each moves. If they pasted a
+   body of theirs into the chat, start from that one instead.
+2. **Borrow** from `template/standard_body.json` and `examples/` (the samples the game ships)
+   the part names, the clip names and their lengths, as references. Fit them to your own shape;
+   do not copy a body whole.
+3. **Write a small Python script that writes the body** as one JSON file, `body.json`, rather than editing
+   the JSON by hand: the voxels, the parts and the keyframes are easier to get right, and to
+   change, as code.
+4. **Run** the kit on it, for real: `python -I <kit>/run.py body.json`. It prints the check and
+   draws the body into `out/` beside the file. Python 3.10 or later, nothing to install. **Look**
+   at `out/sheet.png` yourself: every picture carries a code of four letters in its corner, new
+   on every run and written nowhere else; tell the person the code each time you say you
+   looked. If you cannot open the picture, say so. Fix the script for what the lines say and the
+   pictures show wrong, and run it again, until no line starts with `fault:` or `warning:` and
+   the pictures show what the person asked for. A `note:` is information.
+5. **Hand back one file**: the body (under 256 KB; under 80 KB is better), and the last
+   `sheet.png`.
+
+## What the game asks
+
+The numbers are in `body-profile.json`, written by the game from its own code; the rules are in
+`docs/rules/custom_body_models.md`, by the section numbers the check's lines name.
+
+- **One file**: every part's shape, every clip and the palette written in it. It stands on
+  y = 0, centred on x = 0 and z = 0, facing -Z, 16 voxels to a block, over a box 10 wide, 28.8
+  tall and 9.6 deep; the first-person eye is at 21.6 on the body's own axis.
+- **The clips the game plays by name** (`clips` in the profile). A missing one marked
+  `"required": "always"` (and `"with hand-r"`, on a body that publishes `hand-r`) is the only
+  fault: the body stands still where it should eat or swing. The rest the game does without.
+  Where the length is the world's (`"world": true`), make the clip that long.
+- **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
+  +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
+- **The look** is a clip whose clock is the pitch: its time is (pitch + 90) / 100 seconds, 0.9 is
+  level, and what it keys is added to the pose.
+- **Eating and drinking** bring the `hand-r` grip to the mouth. A body whose mouth is not the
+  middle of its face (a beak's tip, a snout) may publish a socket named `mouth` there. Where the
+  grip is off the mouth, the check says so in a note.
+- **The idle breathes**: the part the body looks with stays still in it. A turn in it is told in
+  a note.
+- **Names** matter only where section 3 of the rules says (`head`, `arm-r`, `foot-*`,
+  `held_<item>`, ...). Do not rename parts to please the check.
+- **The game's own fields** on a part, all optional (section 3.1):
+  `"extensions": {"tropalm": {"firstPerson": true}}` marks what first person draws (without
+  marks, the parts the hand sockets are on), and `"stepAt": 0.5` where in the walk's stride the
+  part lands, for its footstep, or a list, `[0, 0.5]`, for a part that lands twice (without,
+  `foot-r` at 0 and `foot-l` at 0.5). A field the game does not read is named in a note.
+
+## Reading the check
+
+Each finding is one line: `fault` or `warning`, the rule, the part, the clip, the time, what was
+measured, what is expected, and what to change. A `note:` finds nothing wrong: it says what the
+player will see, measured against the game's standard body (first person especially). Act on
+it only where it is not what the person wants.
+
+`check.json` holds the same check with the numbers it was judged from, and `report.json` what
+Cuboidy found in each picture. `python -I <kit>/check.py body.json` prints the check without the
+pictures.
+
+If the check says this kit is older than the profile it was given, get the kit again (the
+game's Custom models tab, or the kit's repository, https://github.com/marbleworks/tropalm-body-kit).
+
+The kit's programs are under the MIT License and the rest under CC BY 4.0 (`LICENSE`). A body made
+from the template or an example credits it, for example "Based on the Tropalm body kit by Marble,
+CC BY 4.0".

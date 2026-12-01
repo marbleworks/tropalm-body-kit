@@ -1,0 +1,56 @@
+Tropalm body kit: licences
+
+Copyright (c) 2026 Marble
+
+The kit holds three kinds of work, each under its own licence.
+
+1. Tropalm's programs in the kit: check.py, run.py and every other .py file
+   outside vendor/. They are under the MIT License, whose text is below.
+
+2. Tropalm's other files in the kit: the rules text (docs/rules/), the
+   instructions (SKILL.md, README.md), the profile (body-profile.json, kit.json),
+   the template body (template/), the example bodies (examples/) and the items
+   (items/). They are under the Creative Commons Attribution 4.0 International
+   licence (CC BY 4.0). Its legal code is at
+   https://creativecommons.org/licenses/by/4.0/legalcode
+
+   You may copy, change and share them, for any purpose, commercial included,
+   as long as you give credit, link to the licence, and say whether you
+   changed them. For example:
+
+     Tropalm body kit by Marble, CC BY 4.0
+     (https://github.com/marbleworks/tropalm-body-kit)
+
+   For a body made from the template or an example:
+
+     Based on the Tropalm body kit by Marble, CC BY 4.0
+     (https://github.com/marbleworks/tropalm-body-kit), changed.
+
+3. vendor/: Cuboidy's Python reader, a pinned copy, under its own MIT License
+   (vendor/LICENSE).
+
+body.json, where a kit has one, is the body of the person the game made the kit
+for. It is theirs, and nothing here licenses it.
+
+
+MIT License (for the programs in 1)
+
+Copyright (c) 2026 Marble
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
