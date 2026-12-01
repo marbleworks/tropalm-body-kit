@@ -59,10 +59,10 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   `note:` (`new in this game`), not a fault, and the body plays on as before.
 - **The bow and the guitar** hang on `hand-r`: `draw`, `play` and `pluck` move what holds, and
   the item moves with it. A part named `held_bow` or `held_guitar` (a seat) poses it apart
-  from the hand, if the body wants that. On `hand-r` the bow is held with its string toward
-  the body's middle and its arrow pointing right; the standard body holds it on a `held_bow`
-  seat turned half round (string outside) and its `draw` turns the arrow forward, so do the
-  same to hold it the standard body's way.
+  from the hand, if the body wants that. On `hand-r` the bow is carried as the standard body
+  carries it (string outside the fist); turn it in `draw` so the arrow points forward. A limb
+  with no wrist holds the arrow across itself: the samples turn the bow half round about its
+  own up on a `held_bow` seat at the grip while they raise it.
 - **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
   +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
   A body with no `hand-r` (and no seat for the item) is fine too: the game shows what it holds

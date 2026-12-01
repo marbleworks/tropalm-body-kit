@@ -10,6 +10,11 @@ say what a player sees the body do, and the few names a body may choose to answe
 that breaks one still loads; the game draws what it can, and the body check (section 9) says
 what it found.
 
+A body is the one thing a player brings. Hairs, outfits, shoes and faces are the ones the game
+ships, chosen on their tabs; none is taken in on its own. The standard body with another hair is a
+body: copy the standard body's JSON from its card (its "..." menu, Copy the model's JSON), have an AI
+make the body from it, and load that.
+
 ## 1. The file
 
 - One Cuboidy file (0.11, or 0.12 to carry the game's own fields, 3.1), every part's shape
@@ -45,10 +50,9 @@ any of these (`Tropalm.Render.Figures.BodyLimits`):
 | faces | 65,536 | faces the parts show: a cell's face against the air or a see-through cell of another colour | 1,074 / 2,766 (the cat) |
 | parts | 64 | parts in the manifest | 19 / 25 (the cat) |
 | depth | 32 | parts in one chain, each hung on the one before, the top one counted | 5 / 5 |
-| reach | 64 voxels (4 blocks) | how far any corner of any part is from the feet, at rest and in every clip at every instant a part keys and three between each two, scale and pos keys included | 28.6 / 33.0 (the seahorse) |
+| reach | 64 voxels (4 blocks) | how far any corner of any part is from the feet, at rest and in every clip at every instant a part keys and three between each two, scale and pos keys included | 28.5 / 33.0 (the seahorse) |
 
-A hair, an outfit or shoes past one is not hung, and the standard one is worn instead. The
-custom models card wears the warning triangle and names the limit and the count, the body check
+The custom models card wears the warning triangle and names the limit and the count, the body check
 (section 9) gives one fault line a limit (`body-limit`), and taking the body in says the same.
 The body is kept and can be worn; it is simply not drawn as made.
 
@@ -180,12 +184,14 @@ that it differ. Make each one its own only where the body would look wrong in th
 item apart from the hand (the guitar across the chest, the bow turned at the wrist); it is the
 body's choice, not asked for. On a body with neither they float (4).
 
-**On `hand-r` the bow is held as its package is drawn**: its string toward the body's middle
-(`-X`) and its arrow pointing right (`+X`) while the socket is turned as the carry asks (4).
-The standard body holds it otherwise: on its `held_bow` seat, turned half round so the string
-is outside the fist, and its `draw` turns the bow so the arrow points where the body looks.
-To hold the bow the standard body's way, give the body a `held_bow` seat turned half round
-from `hand-r`, and turn it in `draw` so the arrow points forward.
+**On `hand-r` the bow is carried as the standard body carries it**: its string outside the
+fist (`+X`) and its arrow pointing left (`-X`) while the socket is turned as the carry asks (4),
+since the bow is drawn as the right hand holds it (`item_orientation.md`, rule 1). **Turn it in
+`draw` so the arrow points forward**: the standard body turns its `held_bow` seat (the grip's
+own turn) at the wrist, a quarter turn and a 30 degree cant. A limb with no wrist holds the
+arrow across itself, so a body that draws with the limb across its front, as the penguin, the
+seahorse and the flamingo do, turns the bow half round about its own up on a `held_bow` seat at
+the grip while it raises it.
 
 **What is held plays its own clips by the world's**: while the body draws, the bow plays its
 own `draw` (its limbs bend, the arrow sits on the string and leaves it), whether or not the

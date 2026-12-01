@@ -1,6 +1,6 @@
 {
   "what": "A one-way copy of Cuboidy's Python reader and its authoring guide, never edited here: cuboidy/ is python/cuboidy, authoring.md is docs/authoring.md and LICENSE is LICENSE, as they are at this commit of https://github.com/cuboidy/cuboidy (Tropalm.Headless.Tests' BodyKitTests holds the copy to the sibling checkout at it).",
   "repository": "cuboidy",
-  "commit": "172da7754fafd62096886a1aa51600aa4006ce74",
+  "commit": "a900305114e151da9753eb12534cce047b19eb19",
   "version": "0.13.0"
 }
