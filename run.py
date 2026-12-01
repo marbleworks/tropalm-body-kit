@@ -168,10 +168,10 @@ def cuboidy_profile(body: check.Body, shots: List[Picture], fp_only: List[str]) 
     rules = body.rules
     held_scale = rules.profile["heldItem"]["packageScale"] * rules.profile["heldItem"]["clearOfTheHand"]
     clips = {}
+    required = {name for name, c in rules.required(rules.hand in body.sockets)
+                if c["requiredSince"] <= body.made_against()}
     for name, c in rules.clips.items():
-        asked = {"required": c["required"] == "always" or (c["required"] == "with " + rules.hand
-                                                             and rules.hand in body.sockets),
-                 "loop": c["loop"]}
+        asked = {"required": name in required, "loop": c["loop"]}
         if c["length"].get("seconds") is not None:
             asked["duration"] = c["length"]["seconds"]
         if c.get("fallback"):

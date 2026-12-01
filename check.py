@@ -8,7 +8,9 @@ asks for by name, their lengths where the world times them, and, as notes that f
 wrong, the food at the mouth when eating and drinking, an idle that does no more than breathe,
 and what first person shows of what the body holds and of what holds it, against the standard
 body's. Only a clip the game asks for missing is a fault: the body stands still where it should
-eat or swing. A clip whose length is not the world's is a warning. Everything else is a note,
+eat or swing. A clip the game first asked for in a profile version later than the one the body
+says it was made against (extensions.tropalm.profile on the model) is told in a note instead,
+and a body that says none is judged at the profile's own version. A clip whose length is not the world's is a warning. Everything else is a note,
 and a body is never refused.
 
 The posing is the game's animator's: the base clip whole, a one-shot laid over it for each of
@@ -96,8 +98,6 @@ class Rules:
         self.hz = profile["units"]["ticksPerSecond"]
         box = profile["box"]
         self.eye = f32(box["eye"])
-        self.height = box["height"]
-        self.crouched_height = box["crouched"]["height"]
         self.clips = profile["clips"]
         layers = {layer["layer"]: layer for layer in profile["layers"]}
         clock = layers["look"]["clock"]
@@ -135,8 +135,11 @@ class Rules:
         self.namespace = ext["namespace"]
         self.first_person_field = "firstPerson"
         self.step_at_field = "stepAt"
-        self.fields = list(ext["fields"])
+        self.profile_field = "profile"
+        self.fields = [n for n, f in ext["fields"].items() if f["on"] == "part"]
+        self.model_fields = [n for n, f in ext["fields"].items() if f["on"] == "model"]
         assert set(self.fields) == {self.first_person_field, self.step_at_field}
+        assert self.model_fields == [self.profile_field]
         self.default_steps = [(s["part"], s["at"]) for s in profile["footsteps"]["default"]]
         # The head the game pitches without a look clip, and by how much (the look's "without").
         self.head = "head"
@@ -227,21 +230,37 @@ class Body:
             at = parents.get(at)
         return out
 
-    def extensions(self) -> Tuple[List[str], List[Tuple[str, float]], List[str]]:
-        """The game's own fields on the parts (extensions.tropalm): the parts marked firstPerson,
-        the parts given a stepAt, and, as the check's notes say them, the values it left out."""
+    def extensions(self) -> Tuple[List[str], List[Tuple[str, float]], List[str], Optional[int]]:
+        """The game's own fields (extensions.tropalm): the parts marked firstPerson, the parts
+        given a stepAt, as the check's notes say them the values it left out (the model's first),
+        and the profile version the body says it was made against, or None."""
         r = self.rules
         first_person: List[str] = []
         steps: List[Tuple[str, float]] = []
         problems: List[str] = []
+        profile: Optional[int] = None
 
-        def problem(part: str, field: Optional[str], value, expected: Optional[str]) -> None:
+        def problem(part: Optional[str], field: Optional[str], value, expected: Optional[str]) -> None:
             at = f"extensions.{r.namespace}" + (f".{field}" if field else "")
+            on = "the model" if part is None else f"part {part}"
             if expected is None:
-                problems.append(f"part {part}: {at} is no field the game reads, and is left out; "
-                                f"it reads {' and '.join(r.fields)}")
+                reads = r.model_fields if part is None else r.fields
+                problems.append(f"{on}: {at} is no field the game reads, and is left out; "
+                                f"it reads {' and '.join(reads)}")
             else:
-                problems.append(f"part {part}: {at} is {_raw(value)}, not {expected}, and is left out")
+                problems.append(f"{on}: {at} is {_raw(value)}, not {expected}, and is left out")
+        model = (self.model.manifest.extensions or {}).get(r.namespace, _ABSENT)
+        if model is not _ABSENT:
+            if not isinstance(model, dict):
+                problem(None, None, model, "an object")
+            else:
+                for field, value in model.items():
+                    if field != r.profile_field:
+                        problem(None, field, value, None)
+                    elif isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 2 ** 31 - 1:
+                        profile = value
+                    else:
+                        problem(None, field, value, "a whole number from 1 up")
         for part in self.model.manifest.parts:
             ours = (part.extensions or {}).get(r.namespace, _ABSENT)
             if ours is _ABSENT:
@@ -263,7 +282,13 @@ class Body:
                         steps.extend((part.name, at) for at in places)
                 else:
                     problem(part.name, field, value, None)
-        return first_person, steps, problems
+        return first_person, steps, problems, profile
+
+    def made_against(self) -> int:
+        """The profile version the body is judged at: the one it says it was made against, or,
+        where it says none, the profile's own."""
+        said = self.extensions()[3]
+        return said if said is not None else self.rules.version
 
     def first_person_of(self) -> List[str]:
         """What first person draws of the body: the parts it marks, or, with none, its holders."""
@@ -632,9 +657,18 @@ def finding(severity: str, rule: str, part: Optional[str], clip: Optional[str], 
             "expected": expected, "change": change, "section": section, "line": line}
 
 
-def clips_rule(body: Body, hand: bool, into: List[Dict]) -> None:
+def clips_rule(body: Body, hand: bool, into: List[Dict], notes: List[str]) -> None:
+    """A clip the game asks for missing is a fault, unless the game first asked for it in a profile
+    version later than the one the body was made against: then it is told in a note."""
+    made = body.made_against()
     for name, clip in body.rules.required(hand):
         if body.has(name):
+            continue
+        since = clip["requiredSince"]
+        if since > made:
+            notes.append(f"new in this game (body profile {since}): \"{name}\", {LAYER_WORDS[clip['layer']]}; "
+                         f"this body was made against profile {made}, so it is no fault: until it has one, "
+                         f"{clip['without']} (rules 5)")
             continue
         into.append(finding("fault", "required-clip", None, name, None,
                             "missing: " + clip["without"],
@@ -807,7 +841,7 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
     notes: List[str] = []
     bites: List[Dict] = []
     hand = rules.hand in body.sockets
-    clips_rule(body, hand, findings)
+    clips_rule(body, hand, findings, notes)
     lengths_rule(body, findings)
     notes.extend("the game's own fields (rules 3.1): " + p for p in body.extensions()[2])
     if hand:
@@ -817,10 +851,6 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
         notes.append(f"no {rules.hand}: nothing held is drawn, and the food at the mouth and what first person "
                      "shows of what is held are not checked (rules 4)")
     idle = idle_rule(body, notes)
-    if not body.has("crouch"):
-        notes.append(f"no crouch clip (optional): crouching, the game squashes the body "
-                     f"to {number(rules.crouched_height, 1)} of its {number(rules.height, 1)} voxels' height "
-                     "about the ground (rules 5.1)")
     findings.sort(key=lambda f: 0 if f["severity"] == "fault" else 1)
     sights = carry_across_the_look(body)
     return {

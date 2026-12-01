@@ -41,10 +41,20 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
 - **One file**: every part's shape, every clip and the palette written in it. It stands on
   y = 0, centred on x = 0 and z = 0, facing -Z, 16 voxels to a block, over a box 10 wide, 28.8
   tall and 9.6 deep; the first-person eye is at 21.6 on the body's own axis.
-- **The clips the game plays by name** (`clips` in the profile). A missing one marked
-  `"required": "always"` (and `"with hand-r"`, on a body that publishes `hand-r`) is the only
-  fault: the body stands still where it should eat or swing. The rest the game does without.
-  Where the length is the world's (`"world": true`), make the clip that long.
+- **The clips the game plays by name** (`clips` in the profile). Every one is asked for but
+  `look_hold`: a missing one marked `"required": "always"` (and `"with hand-r"`, on a body that
+  publishes `hand-r`) is the only fault: the body stands still where it should eat, swing or
+  draw a bow. Where the length is the world's (`"world": true`), make the clip that long.
+- **A clip may be a copy of another** where the same motion is right for the body: `idle_hold`
+  the same as `idle`, `sidestep` the same as `walk`. Write it once in the script and use it
+  under both names; make a clip its own only where the copy would look wrong on this body.
+- **Stamp the body** with the profile it was made against: `"extensions": {"tropalm":
+  {"profile": N}}` on the model, N the `version` in this kit's `body-profile.json` (the file
+  says Cuboidy `"0.12"`). When a later game asks for a clip this profile did not, the check tells it as a
+  `note:` (`new in this game`), not a fault, and the body plays on as before.
+- **The bow and the guitar** hang on `hand-r`: `draw`, `play` and `pluck` move what holds, and
+  the item moves with it. A part named `held_bow` or `held_guitar` (a seat) poses it apart
+  from the hand, if the body wants that.
 - **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
   +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
 - **The look** is a clip whose clock is the pitch: its time is (pitch + 90) / 100 seconds, 0.9 is

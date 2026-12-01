@@ -1,6 +1,6 @@
 {
   "format": "body-profile",
-  "version": 3,
+  "version": 4,
   "about": "What a game asks of a body a person wears: written by the game from its own code (Tropalm.Headless `body profile`), never by hand. Lengths in voxels, times in seconds, angles in degrees, pitch up positive.",
   "game": "tropalm",
   "rulesDoc": "docs/rules/custom_body_models.md",
@@ -30,6 +30,7 @@
   "clips": {
     "idle": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "base",
       "loop": true,
       "length": {
@@ -42,6 +43,7 @@
     },
     "walk": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "base",
       "loop": true,
       "length": {
@@ -54,6 +56,7 @@
     },
     "fall": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "base",
       "loop": true,
       "length": {
@@ -66,6 +69,7 @@
     },
     "sleep": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "base",
       "loop": true,
       "length": {
@@ -78,6 +82,7 @@
     },
     "lie": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "base",
       "loop": true,
       "length": {
@@ -90,6 +95,7 @@
     },
     "attack": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "once",
       "loop": false,
       "length": {
@@ -102,6 +108,7 @@
     },
     "eat": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "once",
       "loop": false,
       "length": {
@@ -114,6 +121,7 @@
     },
     "drink": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "once",
       "loop": false,
       "length": {
@@ -126,6 +134,7 @@
     },
     "drink_hands": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "hands",
       "loop": false,
       "length": {
@@ -138,6 +147,7 @@
     },
     "wave": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "hands",
       "loop": false,
       "length": {
@@ -150,6 +160,7 @@
     },
     "clap": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "hands",
       "loop": false,
       "length": {
@@ -162,6 +173,7 @@
     },
     "cheer": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "hands",
       "loop": false,
       "length": {
@@ -174,6 +186,7 @@
     },
     "look": {
       "required": "always",
+      "requiredSince": 1,
       "layer": "look",
       "loop": false,
       "length": {
@@ -184,8 +197,34 @@
       "fallback": null,
       "without": "only a part named head turns to where it looks, by a person's 48 degrees"
     },
+    "sidestep": {
+      "required": "always",
+      "requiredSince": 4,
+      "layer": "base",
+      "loop": true,
+      "length": {
+        "seconds": 0.6,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "it plays \"walk\" whichever way it goes"
+    },
+    "crouch": {
+      "required": "always",
+      "requiredSince": 4,
+      "layer": "crouch",
+      "loop": false,
+      "length": {
+        "world": false,
+        "what": "one instant: its keys at 0.0 are read and nothing else"
+      },
+      "fallback": null,
+      "without": "the game squashes the body to the crouched box's height about the ground it stands on"
+    },
     "cast": {
       "required": "with hand-r",
+      "requiredSince": 1,
       "layer": "once",
       "loop": false,
       "length": {
@@ -198,6 +237,7 @@
     },
     "reel": {
       "required": "with hand-r",
+      "requiredSince": 1,
       "layer": "once",
       "loop": false,
       "length": {
@@ -209,7 +249,8 @@
       "without": "nothing moves when it reels a rod in"
     },
     "idle_hold": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "base",
       "loop": true,
       "length": {
@@ -221,7 +262,8 @@
       "without": "it plays \"idle\" holding it"
     },
     "walk_hold": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "base",
       "loop": true,
       "length": {
@@ -233,7 +275,8 @@
       "without": "it plays \"walk\" holding it"
     },
     "fall_hold": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "base",
       "loop": true,
       "length": {
@@ -244,20 +287,9 @@
       "fallback": "fall",
       "without": "it plays \"fall\" holding it"
     },
-    "sidestep": {
-      "required": "optional",
-      "layer": "base",
-      "loop": true,
-      "length": {
-        "seconds": 0.6,
-        "world": false,
-        "what": "the standard body's; the body's own is free"
-      },
-      "fallback": null,
-      "without": "it plays \"walk\" whichever way it goes"
-    },
     "sidestep_hold": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "base",
       "loop": true,
       "length": {
@@ -268,8 +300,22 @@
       "fallback": "sidestep",
       "without": "it plays \"sidestep\" holding it"
     },
+    "draw": {
+      "required": "with hand-r",
+      "requiredSince": 4,
+      "layer": "hands",
+      "loop": false,
+      "length": {
+        "seconds": 1,
+        "world": false,
+        "what": "the standard body's; the body's own is free"
+      },
+      "fallback": null,
+      "without": "the arms go on walking while it draws a bow"
+    },
     "play": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "hands",
       "loop": true,
       "length": {
@@ -278,10 +324,11 @@
         "what": "the standard body's; the body's own is free"
       },
       "fallback": null,
-      "without": "the arms go on walking while it plays (asked of a body with a held_guitar seat)"
+      "without": "the arms go on walking while it plays"
     },
     "pluck": {
-      "required": "optional",
+      "required": "with hand-r",
+      "requiredSince": 4,
       "layer": "once",
       "loop": false,
       "length": {
@@ -290,33 +337,11 @@
         "what": "the standard body's; the body's own is free"
       },
       "fallback": null,
-      "without": "nothing moves for each note (asked of a body with a held_guitar seat)"
-    },
-    "draw": {
-      "required": "optional",
-      "layer": "hands",
-      "loop": false,
-      "length": {
-        "seconds": 1,
-        "world": false,
-        "what": "the standard body's; the body's own is free"
-      },
-      "fallback": null,
-      "without": "the arms go on walking while it draws a bow (asked of a body with a held_bow seat)"
-    },
-    "crouch": {
-      "required": "optional",
-      "layer": "crouch",
-      "loop": false,
-      "length": {
-        "world": false,
-        "what": "one instant: its keys at 0.0 are read and nothing else"
-      },
-      "fallback": null,
-      "without": "the game squashes the body to the crouched box's height about the ground it stands on"
+      "without": "nothing moves for each note"
     },
     "look_hold": {
       "required": "optional",
+      "requiredSince": null,
       "layer": "look",
       "loop": null,
       "length": {
@@ -479,20 +504,27 @@
   },
   "extensions": {
     "namespace": "tropalm",
-    "on": "part",
     "fields": {
+      "profile": {
+        "on": "model",
+        "type": "integer",
+        "min": 1,
+        "what": "the version of this profile the body was made against: a clip whose requiredSince is above it is told in a note when the body lacks it, not a fault; a body without it is judged at this profile's version"
+      },
       "firstPerson": {
+        "on": "part",
         "type": "boolean",
         "what": "true: first person draws this part and what hangs under it (firstPerson.draws)"
       },
       "stepAt": {
+        "on": "part",
         "type": "number, or array of numbers",
         "min": 0,
         "max": 1,
         "what": "where in the stride this part lands (footsteps): one place, or a list of one or more for a part that lands more than once a stride"
       }
     },
-    "what": "the game's own fields on a part, under extensions.tropalm (Cuboidy SPEC 6.16), each optional; a value of the wrong type or out of range, and a field that is none of these, is left out and the check names it in a note, and the body loads"
+    "what": "the game's own fields, under extensions.tropalm (Cuboidy SPEC 6.16) on the model or on a part as each says, each optional; a value of the wrong type or out of range, and a field that is none of these, is left out and the check names it in a note, and the body loads"
   },
   "cameras": {
     "front": {

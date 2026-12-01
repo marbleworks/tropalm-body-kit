@@ -60,11 +60,23 @@ field is optional; a body without them is drawn and heard as the names above say
 | `firstPerson` | `true` or `false` | **First person draws this part** and what hangs under it, with the seats and what is held (4). Mark every part you want seen: once any part is marked, only the marked ones are drawn. A body that marks none is drawn by the parts its hand sockets are on |
 | `stepAt` | a number from 0 to 1, or a list of them | **This part lands** at that share of the walk's stride, 0 its start and 1 its end (which is its start again), and a step sounds from the ground under its pivot. A list is a step at each place in it, for a part that lands more than once a stride (`[0, 0.5]`). The walk and the sidestep share the stride; backwards and to the left, each runs the other way round from its middle. Once any part has one, only those parts sound; a body that gives none steps on `foot-r` and `foot-l` (3) |
 
+The model itself may carry one field under its own `extensions.tropalm`:
+
+```json
+{"name": "my_body", "version": "0.12", "extensions": {"tropalm": {"profile": 4}}, "parts": [...]}
+```
+
+| field | value | what the game does with it |
+|---|---|---|
+| `profile` | a whole number from 1 up | **The version of the game's body profile the body was made against** (`version` in `body-profile.json`). A clip the game first asked for in a later version is told in a note when the body lacks it, not a fault (5). A body that says none is judged at the current version. Write the version the body was made and checked against |
+
 A value of the wrong type or out of range is left out, and so is a field the game does not
-read (a misspelt `firstperson` or `stepat`); the body check names each in a note (9). The body
+read (a misspelt `firstperson` or `stepat`, or a part's field put on the model); the body check
+names each in a note (9). The body
 loads all the same. The shipped person, the guide and the three samples that hold with an arm
 mark their two forearms `firstPerson`; the saxophone seahorse, which has no feet and hops on its
-saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`.
+saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`. The four samples say
+`"profile": 4`.
 
 ## 4. Holding things
 
@@ -98,8 +110,9 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `idle` | standing still | base, loop | 4.0 | rest pose | required |
 | `walk` | moving over the ground; run faster with speed | base, loop | 0.8, right foot down at 0, left at half | slides at rest | required |
 | `fall` | off the ground | base, loop | 0.6 | rest pose in the air | required |
-| `idle_hold`, `walk_hold`, `fall_hold` | the same, something held | base, loop | as the base | the base clip | optional |
-| `sidestep`, `sidestep_hold` | moving to the side or backward, blended into the walk | base, loop | 0.6 | the walk | optional |
+| `idle_hold`, `walk_hold`, `fall_hold` | the same, something held | base, loop | as the base | the base clip | required with `hand-r` (4) |
+| `sidestep` | moving to the side or backward, blended into the walk | base, loop | 0.6 | the walk | required (4) |
+| `sidestep_hold` | the same, something held | base, loop | 0.6 | `sidestep` | required with `hand-r` (4) |
 | `sleep` | after two minutes of nothing | base, loop | 3.6 | stands at rest | required |
 | `lie` | in a bed | base, loop | 3.6 | stands at rest in the bed | required |
 | `attack` | every swing: a blow, a block broken, a tool used | one-shot | 0.32 to 0.5 | nothing moves | required |
@@ -108,15 +121,36 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `drink_hands` | a drink from the water with nothing held | hands | **1.4** | the arms go on walking | required |
 | `wave`, `clap`, `cheer` | the emotes, from the wheel or a companion | hands | 1.6, 1.6, 1.5 | the arms go on walking | required |
 | `cast`, `reel` | a fishing rod cast and pulled in | one-shot | 0.5, 0.35 | nothing moves | required with `hand-r` |
-| `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | optional, with `held_guitar` |
-| `draw` | drawing a bow | hands | 1.0 | the arms go on walking | optional, with `held_bow` |
-| `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | optional |
+| `draw` | a bow drawn and loosed, once through | hands | 1.0, full draw at 0.5, when the arrow leaves | the arms go on walking | required with `hand-r` (4) |
+| `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | required with `hand-r` (4) |
+| `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | required (4) |
 | `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
 | `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
 
-**Why these are required**: each is played by something any person or companion does in
-ordinary play, and none has a fallback; without one the body stands still where it should eat,
-swing or wave. The optional ones fall back to something that works on any shape.
+**Every clip the game ships a motion for is required**, but `look_hold`, which the standard
+body does not have. Each is played by something a person or a companion does in play; without
+one the body stands still where it should eat, swing or wave, or does what the column says in
+its place, which reads as a body that was not made for the game. The clips marked "with
+`hand-r`" are played only with something in the hand: a body with no `hand-r` holds nothing
+visibly (4), so they are not asked of it.
+
+**A clip may be a copy of another** where the same motion is right for the body: `idle_hold`
+the same as `idle` for a body that carries in its beak, `sidestep` the same as `walk` for one
+that hops either way, `walk_hold` the same as `walk`. The game asks that the clip be there, not
+that it differ. Make each one its own only where the body would look wrong in the copy.
+
+**The bow and the guitar hang on `hand-r`** unless the body has a seat for them (3): `draw`,
+`play` and `pluck` move what holds, and the item moves with it. A seat is how a body poses the
+item apart from the hand (the guitar across the chest, the bow turned at the wrist); it is the
+body's choice, not asked for.
+
+**A body says the profile version it was made against** (3.1, `profile`). Each required clip
+was first asked for in a version of the game's body profile (`requiredSince` in
+`body-profile.json`; the 4 in the table above, 1 where none is written). A body lacking a clip
+asked for since a version later than the one it says is told so in a note and has no fault:
+an update that asks for a new clip, a new emote, never turns a body made before it red, and
+until the body has the clip the game plays what the "if missing" column says. A body that says
+no version is judged at the current one.
 
 - **A one-shot or a hands clip names only the parts it moves**; the parts it leaves out go on
   with the clip under it (`FigureAnimator.Lay`).
@@ -215,10 +249,13 @@ while wearing your body is kept for your body alone (`AuthoredRosterStore.WearBo
    non-zero on a fault. `body check --json <folder | file.json>` prints the same as one JSON
    document with the numbers they were judged from, and `body profile <standard body folder>`
    prints these rules as data (`Tropalm.Godot/Kit/body-profile.json`).
-   - **Fault**: a required clip missing (5). The card wears the warning triangle.
+   - **Fault**: a required clip missing (5), asked for in the profile version the body says it
+     was made against or an earlier one (3.1). The card wears the warning triangle.
    - **Warning**: a length that is not the world's (5): the food stays in the hand after the
      clip, or the motion is cut. The card wears the (i).
-   - **Note**: the food off the mouth at the bite (7); the part the body looks with turning over
+   - **Note**: a required clip missing that the game first asked for after the version the body
+     says it was made against ("new in this game", 5); the food off the mouth at the bite (7);
+     the part the body looks with turning over
      the idle (6); what first person shows against the standard body (4): what is held out of
      the view looking level, or at a pitch where the person's is in it; held nearer the eye than
      the person's; nothing of what first person draws of the body in view; and a value or a
