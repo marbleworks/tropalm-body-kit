@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(HERE, "vendor"))
 
 from cuboidy.animation import DEFAULT_POSE, Pose, sample_animation  # noqa: E402
 from cuboidy.geometry.types import Vec3  # noqa: E402
+from cuboidy.geometry.voxel_row import AIR  # noqa: E402
 from cuboidy.model import CuboidyModel, Placement  # noqa: E402
 from cuboidy.rig_transform import Quat, quat_rotate_vec3  # noqa: E402
 
@@ -98,6 +99,12 @@ class Rules:
         self.hz = profile["units"]["ticksPerSecond"]
         box = profile["box"]
         self.eye = f32(box["eye"])
+        limits = profile["limits"]
+        self.max_faces = limits["faces"]
+        self.max_parts = limits["parts"]
+        self.max_depth = limits["depth"]
+        self.max_reach = limits["reach"]
+        self.voxels_per_block = profile["units"]["voxelsPerBlock"]
         self.clips = profile["clips"]
         layers = {layer["layer"]: layer for layer in profile["layers"]}
         clock = layers["look"]["clock"]
@@ -832,6 +839,276 @@ def phrases_of(findings: List[Dict]) -> List[Dict]:
     return out
 
 
+
+# --- limits (rules 2.1) -----------------------------------------------------------------------
+
+# The most work the reach is sampled with (the game's BodyLimits.MaxSampleWork): for every
+# instant a clip is sampled at, every key the clip holds and every part the body draws.
+MAX_SAMPLE_WORK = 1048576
+# The instants a clip is sampled at between two neighbouring instants it keys.
+BETWEEN = 3
+
+
+def limits_of(model: CuboidyModel, rules: Rules) -> Dict:
+    """The body's faces, parts, chain and reach (the game's BodyLimits.Of)."""
+    depth, parents = _chains(model.manifest.parts)
+    faces = sum(_faces_of(r) for r in model.project.parts.values())
+    reach = _sampled_reach(model, rules)
+    if reach is None:
+        reach = _reach_bound(model, parents)
+    return {"faces": faces, "parts": len(model.manifest.parts), "depth": depth, "reach": reach}
+
+
+def limits_over(limits: Mapping, rules: Rules) -> List[Tuple[str, float, float]]:
+    """The limits the body is past: (limit, count, most), in the game's order."""
+    out = []
+    for name, most in (("faces", rules.max_faces), ("parts", rules.max_parts),
+                       ("depth", rules.max_depth), ("reach", rules.max_reach)):
+        if limits[name] > most:
+            out.append((name, limits[name], most))
+    return out
+
+
+def _faces_of(resolved) -> int:
+    """The faces the mesher keeps of one part: every face of a filled cell but one against an
+    opaque cell or a cell of its own colour."""
+    part = resolved.part
+    opaque = [e.color.a == 255 for e in resolved.palette]
+    n = len(opaque)
+    w, h, d = part.size.w, part.size.h, part.size.d
+    if w <= 0 or h <= 0 or d <= 0:
+        return 0
+    cells = [AIR] * (w * h * d)
+    for y in range(min(h, len(part.voxels))):
+        layer = part.voxels[y]
+        for z in range(min(d, len(layer))):
+            row = layer[z]
+            at = (y * d + z) * w
+            for x in range(min(w, len(row))):
+                cells[at + x] = row[x]
+
+    def shows(neighbour: int, own: int) -> bool:
+        if neighbour == AIR:
+            return True
+        if neighbour == own:
+            return False
+        return not (neighbour < 0 or neighbour >= n or opaque[neighbour])
+
+    faces = 0
+    for y in range(h):
+        for z in range(d):
+            at = (y * d + z) * w
+            for x in range(w):
+                cell = cells[at + x]
+                if cell == AIR:
+                    continue
+                faces += shows(cells[at + x + 1] if x + 1 < w else AIR, cell)
+                faces += shows(cells[at + x - 1] if x > 0 else AIR, cell)
+                faces += shows(cells[at + d * w + x] if y + 1 < h else AIR, cell)
+                faces += shows(cells[at - d * w + x] if y > 0 else AIR, cell)
+                faces += shows(cells[at + w + x] if z + 1 < d else AIR, cell)
+                faces += shows(cells[at - w + x] if z > 0 else AIR, cell)
+    return faces
+
+
+def _chains(parts) -> Tuple[int, Dict[str, Optional[str]]]:
+    """The longest chain, and each part's parent as the rig hangs it (a parent that is absent, is
+    the part itself or would close a loop makes the part a top one)."""
+    declared: Dict[str, Optional[str]] = {}
+    for p in parts:
+        if p.name not in declared:
+            declared[p.name] = p.parent
+    parents: Dict[str, Optional[str]] = {}
+    depths: Dict[str, int] = {}
+    deepest = 0
+    for name in declared:
+        if name in depths:
+            continue
+        walk: List[str] = []
+        on_walk = set()
+        at: Optional[str] = name
+        above = 0
+        while at is not None:
+            if at in depths:
+                above = depths[at]
+                break
+            walk.append(at)
+            on_walk.add(at)
+            up = declared[at]
+            if up is None or up not in declared or up in on_walk:
+                parents[at] = None
+                at = None
+            else:
+                parents[at] = up
+                at = up
+        for part in reversed(walk):
+            above += 1
+            depths[part] = above
+            deepest = max(deepest, above)
+    return deepest, parents
+
+
+def _instants_of(clip) -> List[float]:
+    keyed = {0.0, float(clip.duration)}
+    for track in clip.parts.values():
+        for key in track.keys:
+            try:
+                t = float(key)
+            except ValueError:
+                continue
+            if math.isfinite(t):
+                keyed.add(t)
+    times: List[float] = []
+    before = None
+    for t in sorted(keyed):
+        if before is not None:
+            for k in range(1, BETWEEN + 1):
+                times.append(before + (t - before) * k / (BETWEEN + 1))
+        times.append(t)
+        before = t
+    return times
+
+
+def _sample_work(model: CuboidyModel) -> int:
+    drawn = len(model.project.parts)
+    work = drawn
+    for clip in model.clips.values():
+        keys = sum(len(track.keys) for track in clip.parts.values())
+        work += len(_instants_of(clip)) * (keys + drawn)
+        if work > MAX_SAMPLE_WORK:
+            return work
+    return work
+
+
+def _furthest(model: CuboidyModel, placed) -> float:
+    far = 0.0
+    for placement in placed:
+        size = model.project.parts[placement.name].part.size
+        for corner in range(8):
+            at = placement.to_world(Vec3(0 if corner & 1 == 0 else size.w, 0 if corner & 2 == 0 else size.h,
+                                         0 if corner & 4 == 0 else size.d))
+            far = max(far, math.sqrt(at[0] * at[0] + at[1] * at[1] + at[2] * at[2]))
+    return far
+
+
+def _sampled_reach(model: CuboidyModel, rules: Rules) -> Optional[float]:
+    """The furthest any corner of any part is from the feet, at rest and in every clip at every
+    instant it keys and three between each two (the game's BodyLimits.SampledReach); None for a
+    body past the parts limit or too large to sample."""
+    if len(model.manifest.parts) > rules.max_parts or _sample_work(model) > MAX_SAMPLE_WORK:
+        return None
+    reach = _furthest(model, model.placements(None))
+    for clip in model.clips.values():
+        for t in _instants_of(clip):
+            reach = max(reach, _furthest(model, model.placements(sample_animation(clip, t))))
+    return reach
+
+
+def _ease_range(ease: Optional[str]) -> Tuple[float, float]:
+    if ease is not None and ("back" in ease or "elastic" in ease):
+        return -0.4, 1.4
+    return 0.0, 1.0
+
+
+def _reach_bound(model: CuboidyModel, parents: Mapping[str, Optional[str]]) -> float:
+    """A reach no pose goes past, read off the keys alone (the game's BodyLimits.ReachBound)."""
+    def length(v) -> float:
+        return math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+
+    def lerp(a, b, u):
+        v = 1 - u
+        return (a[0] * v + b[0] * u, a[1] * v + b[1] * u, a[2] * v + b[2] * u)
+
+    manifest = {}
+    for p in model.manifest.parts:
+        if p.name not in manifest:
+            manifest[p.name] = p
+    offset = {n: length(p.position or (0.0, 0.0, 0.0)) for n, p in manifest.items()}
+    scale = {n: (1.0, 1.0, 1.0) for n in manifest}
+    for clip in model.clips.values():
+        for name, track in clip.parts.items():
+            part = manifest.get(name)
+            if part is None:
+                continue
+            position = part.position or (0.0, 0.0, 0.0)
+            timed = []
+            for key, frame in track.keys.items():
+                try:
+                    t = float(key)
+                except ValueError:
+                    continue
+                if math.isfinite(t):
+                    timed.append((t, frame))
+            timed.sort(key=lambda e: e[0])
+            keys = []
+            pos, sc = (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+            for t, frame in timed:
+                pos = frame.pos if frame.pos is not None else pos
+                sc = frame.scale if frame.scale is not None else sc
+                ease = frame.ease
+                keys.append((t, pos, sc, ease.pos if ease else None, ease.scale if ease else None))
+            if not keys:
+                continue
+            far, most = offset[name], scale[name]
+            for i, a in enumerate(keys):
+                b = keys[i + 1] if i + 1 < len(keys) else (keys[0] if clip.loop and a[0] < clip.duration else a)
+                for u in _ease_range(a[3]):
+                    q = lerp(a[1], b[1], u)
+                    far = max(far, length((position[0] + q[0], position[1] + q[1], position[2] + q[2])))
+                for u in _ease_range(a[4]):
+                    q = lerp(a[2], b[2], u)
+                    most = (max(most[0], abs(q[0])), max(most[1], abs(q[1])), max(most[2], abs(q[2])))
+            offset[name], scale[name] = far, most
+    pivot: Dict[str, float] = {}
+    for name in manifest:
+        walk = []
+        at = name
+        while at is not None and at not in pivot:
+            walk.append(at)
+            at = parents[at]
+        start = pivot[at] if at is not None else 0.0
+        for part in reversed(walk):
+            start += offset[part]
+            pivot[part] = start
+    reach = 0.0
+    for name, resolved in model.project.parts.items():
+        if name not in pivot:
+            continue
+        shape = resolved.part
+        rest = manifest[name].scale or (1.0, 1.0, 1.0)
+        anim = scale[name]
+        sx, sy, sz = abs(rest[0]) * anim[0], abs(rest[1]) * anim[1], abs(rest[2]) * anim[2]
+        px, py, pz = shape.pivot.pos
+        dx = max(abs(0 - px), abs(shape.size.w - px)) * sx
+        dy = max(abs(0 - py), abs(shape.size.h - py)) * sy
+        dz = max(abs(0 - pz), abs(shape.size.d - pz)) * sz
+        reach = max(reach, pivot[name] + math.sqrt(dx * dx + dy * dy + dz * dz))
+    return reach
+
+
+def limit_finding(limit: str, count: float, most: float, rules: Rules) -> Dict:
+    """A limit the body is past, as the game's line says it (a fault: the body is not drawn)."""
+    if limit == "faces":
+        return finding("fault", "body-limit", None, None, None, f"{number(count, 0)} faces shown",
+                       f"at most {number(most, 0)}",
+                       "show fewer faces: a face counts where a cell meets the air or a see-through cell of another "
+                       "colour, so fill hollows, and use fewer, larger runs of cells (a checkerboard shows every face "
+                       "of every cell)", "2.1", rules)
+    if limit == "parts":
+        return finding("fault", "body-limit", None, None, None, f"{number(count, 0)} parts",
+                       f"at most {number(most, 0)}",
+                       "use fewer parts: make one part of parts that never move apart", "2.1", rules)
+    if limit == "depth":
+        return finding("fault", "body-limit", None, None, None,
+                       f"a chain of {number(count, 0)} parts each hung on the one before",
+                       f"at most {number(most, 0)}", "hang fewer parts one under another", "2.1", rules)
+    return finding("fault", "body-limit", None, None, None,
+                   f"a part reaches {number(count, 1)} voxels from the feet",
+                   f"at most {number(most, 0)} ({number(most / rules.voxels_per_block, 0)} blocks), "
+                   "at rest and at every instant of every clip",
+                   "keep every part nearer the feet: smaller positions, pos keys and scales", "2.1", rules)
+
+
 # --- the check -----------------------------------------------------------------------------
 
 def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
@@ -840,6 +1117,37 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
     findings: List[Dict] = []
     notes: List[str] = []
     bites: List[Dict] = []
+    limits = limits_of(model, rules)
+    over = limits_over(limits, rules)
+    limit_measures = {"faces": limits["faces"], "parts": limits["parts"], "depth": limits["depth"],
+                      "reach": round4(limits["reach"])}
+    if over:
+        findings = [limit_finding(name, count, most, rules) for name, count, most in over]
+        notes.append("past a limit (rules 2.1): every screen, the wearer's own included, draws the standard body "
+                     "in its place, so nothing else is checked")
+        phrases = [{"severity": "fault", "key": "ui.agents.body_check.over_" + name,
+                    "args": [number(count / rules.voxels_per_block, 1) if name == "reach" else number(count, 0)]}
+                   for name, count, _ in over]
+        return {
+            "format": "body-check",
+            "version": CHECK_VERSION,
+            "body": name,
+            "faulty": True,
+            "findings": findings,
+            "phrases": phrases,
+            "notes": notes,
+            "measures": {
+                "turnsArmWithLook": body.turns_arm_with_look(),
+                "holders": body.holders(),
+                "firstPerson": body.first_person_of(),
+                "steps": [{"part": p, "at": round4(at)} for p, at in body.steps_of()],
+                "sights": [],
+                "bites": [],
+                "idleTurn": None,
+                "holderInView": None,
+                "limits": limit_measures,
+            },
+        }
     hand = rules.hand in body.sockets
     clips_rule(body, hand, findings, notes)
     lengths_rule(body, findings)
@@ -848,8 +1156,8 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
         mouth_rule(body, notes, bites)
         notes.extend(first_person_notes(body, carry_across_the_look(body)))
     else:
-        notes.append(f"no {rules.hand}: nothing held is drawn, and the food at the mouth and what first person "
-                     "shows of what is held are not checked (rules 4)")
+        notes.append(f"no {rules.hand}: what it holds floats in front of it, and the food at the mouth and what first "
+                     "person shows of what is held are not checked (rules 4)")
     idle = idle_rule(body, notes)
     findings.sort(key=lambda f: 0 if f["severity"] == "fault" else 1)
     sights = carry_across_the_look(body)
@@ -872,6 +1180,7 @@ def check(model: CuboidyModel, rules: Rules, name: str) -> Dict:
             "bites": bites,
             "idleTurn": idle,
             "holderInView": holder_in_view(body) if hand else None,
+            "limits": limit_measures,
         },
     }
 

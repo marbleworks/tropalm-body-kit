@@ -27,6 +27,13 @@
     },
     "what": "the collision box the body is drawn over, whatever its shape; the first-person camera stands at the eye on the body's own vertical axis"
   },
+  "limits": {
+    "faces": 65536,
+    "parts": 64,
+    "depth": 32,
+    "reach": 64,
+    "what": "the most a body may have, counted before it is drawn: faces shown (a cell's face against the air or a see-through cell of another colour), parts, parts in one chain each hung on the one before, and how far any corner of any part is from the feet at rest and at every instant of every clip; a body past one is drawn as the standard body on every screen, the wearer's own included"
+  },
   "clips": {
     "idle": {
       "required": "always",
@@ -394,7 +401,7 @@
   ],
   "sockets": {
     "hand-r": {
-      "what": "everything held hangs on it: a tool by its grip, and what rests on a palm too where the body publishes no palm-r; a body without it holds nothing visibly",
+      "what": "everything held hangs on it: a tool by its grip, and what rests on a palm too where the body publishes no palm-r; a body without it holds what it holds floating in front of it (heldItem.float)",
       "turned": "+y up and -z forward in the carry"
     },
     "palm-r": {
@@ -413,7 +420,16 @@
     "packageScale": 0.5,
     "blockScale": 0.3333,
     "clearOfTheHand": 1.01,
-    "what": "an item drawn from its own package is hung by its origin on the socket at this scale of its own voxels (docs/rules/item_orientation.md)"
+    "what": "an item drawn from its own package is hung by its origin on the socket at this scale of its own voxels (docs/rules/item_orientation.md)",
+    "float": {
+      "at": [
+        4,
+        16.9,
+        -9
+      ],
+      "clearOfTheFront": 2,
+      "what": "a body with no hand-r and no seat for what it holds holds it floating at this point of its own, standing, where the standard body's grip is looking level: the item's grip, or its origin, on it, +y up and -z forward; further forward, at clearOfTheFront before the front of the body's rest pose, where that front reaches past it; its height times the crouched box's height over the standing box's while the body crouches; the body's turn carries it and the look's pitch does not"
+    }
   },
   "armTurn": {
     "arm": "arm-r",

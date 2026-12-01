@@ -41,9 +41,14 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
 - **One file**: every part's shape, every clip and the palette written in it. It stands on
   y = 0, centred on x = 0 and z = 0, facing -Z, 16 voxels to a block, over a box 10 wide, 28.8
   tall and 9.6 deep; the first-person eye is at 21.6 on the body's own axis.
+- **Within the limits** (`limits` in the profile): at most 65,536 faces shown (a cell's face
+  against the air or a see-through cell of another colour), 64 parts, 32 parts in one chain,
+  and every corner of every part within 64 voxels of the feet, at rest and in every clip.
+  Past one, every screen draws the standard body in its place, and the check says which
+  (`body-limit`, a fault).
 - **The clips the game plays by name** (`clips` in the profile). Every one is asked for but
   `look_hold`: a missing one marked `"required": "always"` (and `"with hand-r"`, on a body that
-  publishes `hand-r`) is the only fault: the body stands still where it should eat, swing or
+  publishes `hand-r`) is a fault: the body stands still where it should eat, swing or
   draw a bow. Where the length is the world's (`"world": true`), make the clip that long.
 - **A clip may be a copy of another** where the same motion is right for the body: `idle_hold`
   the same as `idle`, `sidestep` the same as `walk`. Write it once in the script and use it
@@ -57,6 +62,10 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   from the hand, if the body wants that.
 - **Holding**: publish a socket named `hand-r` on whatever holds, turned so that in the carry its
   +Y is up and its -Z forward. What is held follows the body's `look_hold` (or `look`) clip.
+  A body with no `hand-r` (and no seat for the item) is fine too: the game shows what it holds
+  floating in front of it (`heldItem.float`), playing the item's own clips there, so the clips
+  marked `"with hand-r"` are optional for it; any it has play as on any body. This kit's
+  pictures draw nothing held on such a body; the game does.
 - **The look** is a clip whose clock is the pitch: its time is (pitch + 90) / 100 seconds, 0.9 is
   level, and what it keys is added to the pose.
 - **Eating and drinking** bring the `hand-r` grip to the mouth. A body whose mouth is not the

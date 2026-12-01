@@ -31,6 +31,28 @@ by the same 5.6.
 Stay near the box: taller and the head goes through a ceiling the box fits under; much smaller
 and the body floats or a wall stops it short of touching.
 
+### 2.1 Limits
+
+Every screen draws a body somebody brought, so the game counts it before drawing it and draws
+the **standard body** in its place, on every screen, the wearer's own included, when it is past
+any of these (`Tropalm.Render.Figures.BodyLimits`):
+
+| limit | at most | what is counted | the standard body / the largest sample |
+|---|---|---|---|
+| faces | 65,536 | faces the parts show: a cell's face against the air or a see-through cell of another colour | 1,074 / 2,766 (the cat) |
+| parts | 64 | parts in the manifest | 19 / 25 (the cat) |
+| depth | 32 | parts in one chain, each hung on the one before, the top one counted | 5 / 5 |
+| reach | 64 voxels (4 blocks) | how far any corner of any part is from the feet, at rest and in every clip at every instant a part keys and three between each two, scale and pos keys included | 28.6 / 33.0 (the seahorse) |
+
+A hair, an outfit or shoes past one is not hung, and the standard one is worn instead. The
+custom models card wears the warning triangle and names the limit and the count, the body check
+(section 9) gives one fault line a limit (`body-limit`), and taking the body in says the same.
+The body is kept and can be worn; it is simply not drawn as made.
+
+Faces are what a screen pays for: a checkerboard shows every face of every cell, a solid block
+only its outside. Two clips laid over each other (the look over a walk) can reach a little
+further than either alone; each clip is held to the limit on its own.
+
 ## 3. Names a body may answer to
 
 None is required. Each one a body has brings what the right-hand column says, and nothing else
@@ -83,8 +105,14 @@ saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`. The four s
 - **Publish `hand-r`**, a socket on whatever the body holds things with (`"sockets": {"hand-r":
   {"part": "beak", "socket": "grip"}}`). Everything held hangs on it: a tool by the point its
   grip closes on, food and things that rest on a palm by the middle of their bottom
-  (`docs/rules/item_orientation.md`). A body may also publish `palm-r` for those. **A body with
-  no `hand-r` holds nothing visibly.**
+  (`docs/rules/item_orientation.md`). A body may also publish `palm-r` for those.
+- **A body with no `hand-r`** (and no seat for the item, 3) **holds what it holds floating in
+  front of it**, where the person holds a thing: 4 right of its axis, 16.9 up and 9 forward
+  (the standard body's grip looking level), or 2 in front of the body's own front where the
+  body reaches further forward than that. The item's grip (or its origin) is on that point,
+  +Y up and -Z forward. It turns with the body, not with the look's pitch, and comes down with
+  the crouched box (to 23.2/28.8 of its height). The item's own clips play there as in a hand:
+  the bow bends and looses by its own `draw`. First person shows it at the same place.
 - **Turn the socket so that in the carry its +Y is up and its -Z forward**: items are drawn as
   held, so a socket standing straight stands every item straight.
 - **The carry** is `idle_hold`, `walk_hold` and `fall_hold` if the body has them, and `idle`,
@@ -131,8 +159,9 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 body does not have. Each is played by something a person or a companion does in play; without
 one the body stands still where it should eat, swing or wave, or does what the column says in
 its place, which reads as a body that was not made for the game. The clips marked "with
-`hand-r`" are played only with something in the hand: a body with no `hand-r` holds nothing
-visibly (4), so they are not asked of it.
+`hand-r`" are played only with something in the hand: a body with no `hand-r` holds what it
+holds floating in front of it (4), where those clips move nothing that holds it, so they are
+not asked of it. A body without `hand-r` that has them plays them as any body does.
 
 **A clip may be a copy of another** where the same motion is right for the body: `idle_hold`
 the same as `idle` for a body that carries in its beak, `sidestep` the same as `walk` for one
@@ -142,7 +171,11 @@ that it differ. Make each one its own only where the body would look wrong in th
 **The bow and the guitar hang on `hand-r`** unless the body has a seat for them (3): `draw`,
 `play` and `pluck` move what holds, and the item moves with it. A seat is how a body poses the
 item apart from the hand (the guitar across the chest, the bow turned at the wrist); it is the
-body's choice, not asked for.
+body's choice, not asked for. On a body with neither they float (4).
+
+**What is held plays its own clips by the world's**: while the body draws, the bow plays its
+own `draw` (its limbs bend, the arrow sits on the string and leaves it), whether or not the
+body has a `draw` of its own, on a hand, a seat or floating.
 
 **A body says the profile version it was made against** (3.1, `profile`). Each required clip
 was first asked for in a version of the game's body profile (`requiredSince` in
@@ -250,7 +283,9 @@ while wearing your body is kept for your body alone (`AuthoredRosterStore.WearBo
    document with the numbers they were judged from, and `body profile <standard body folder>`
    prints these rules as data (`Tropalm.Godot/Kit/body-profile.json`).
    - **Fault**: a required clip missing (5), asked for in the profile version the body says it
-     was made against or an earlier one (3.1). The card wears the warning triangle.
+     was made against or an earlier one (3.1); or a limit the body is past (2.1), when it is
+     drawn as the standard body and nothing else is checked. The card wears the warning
+     triangle.
    - **Warning**: a length that is not the world's (5): the food stays in the hand after the
      clip, or the motion is cut. The card wears the (i).
    - **Note**: a required clip missing that the game first asked for after the version the body
