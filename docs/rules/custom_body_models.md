@@ -110,7 +110,9 @@ saxophone's bow twice a stride, gives its `bow` `"stepAt": [0, 0.5]`. The four s
   front of it**, where the person holds a thing: 4 right of its axis, 16.9 up and 9 forward
   (the standard body's grip looking level), or 2 in front of the body's own front where the
   body reaches further forward than that. The item's grip (or its origin) is on that point,
-  +Y up and -Z forward. It turns with the body, not with the look's pitch, and comes down with
+  turned the way the standard body holds that item at that moment: the bow with its string
+  outside, as on the standard body's `held_bow`, and turned and canted into the draw while it
+  is drawn. It turns with the body, not with the look's pitch, and comes down with
   the crouched box (to 23.2/28.8 of its height). The item's own clips play there as in a hand:
   the bow bends and looses by its own `draw`. First person shows it at the same place.
 - **Turn the socket so that in the carry its +Y is up and its -Z forward**: items are drawn as
@@ -172,6 +174,13 @@ that it differ. Make each one its own only where the body would look wrong in th
 `play` and `pluck` move what holds, and the item moves with it. A seat is how a body poses the
 item apart from the hand (the guitar across the chest, the bow turned at the wrist); it is the
 body's choice, not asked for. On a body with neither they float (4).
+
+**On `hand-r` the bow is held as its package is drawn**: its string toward the body's middle
+(`-X`) and its arrow pointing right (`+X`) while the socket is turned as the carry asks (4).
+The standard body holds it otherwise: on its `held_bow` seat, turned half round so the string
+is outside the fist, and its `draw` turns the bow so the arrow points where the body looks.
+To hold the bow the standard body's way, give the body a `held_bow` seat turned half round
+from `hand-r`, and turn it in `draw` so the arrow points forward.
 
 **What is held plays its own clips by the world's**: while the body draws, the bow plays its
 own `draw` (its limbs bend, the arrow sits on the string and leaves it), whether or not the

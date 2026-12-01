@@ -428,7 +428,7 @@
         -9
       ],
       "clearOfTheFront": 2,
-      "what": "a body with no hand-r and no seat for what it holds holds it floating at this point of its own, standing, where the standard body's grip is looking level: the item's grip, or its origin, on it, +y up and -z forward; further forward, at clearOfTheFront before the front of the body's rest pose, where that front reaches past it; its height times the crouched box's height over the standing box's while the body crouches; the body's turn carries it and the look's pitch does not"
+      "what": "a body with no hand-r and no seat for what it holds holds it floating at this point of its own, standing, where the standard body's grip is looking level: the item's grip, or its origin, on it, turned as the standard body holds that item at that moment (on its seat for it or its hand, carried, or posed by the hands clip the body plays); further forward, at clearOfTheFront before the front of the body's rest pose, where that front reaches past it; its height times the crouched box's height over the standing box's while the body crouches; the body's turn carries it and the look's pitch does not"
     }
   },
   "armTurn": {
