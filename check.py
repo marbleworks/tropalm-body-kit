@@ -104,6 +104,8 @@ class Rules:
         self.max_parts = limits["parts"]
         self.max_depth = limits["depth"]
         self.max_reach = limits["reach"]
+        self.sample_work = limits["sampleWork"]
+        self.between = limits["between"]
         self.voxels_per_block = profile["units"]["voxelsPerBlock"]
         self.clips = profile["clips"]
         layers = {layer["layer"]: layer for layer in profile["layers"]}
@@ -915,12 +917,6 @@ def phrases_of(findings: List[Dict]) -> List[Dict]:
 
 # --- limits (rules 2.1) -----------------------------------------------------------------------
 
-# The most work the reach is sampled with (the game's BodyLimits.MaxSampleWork): for every
-# instant a clip is sampled at, every key the clip holds and every part the body draws.
-MAX_SAMPLE_WORK = 1048576
-# The instants a clip is sampled at between two neighbouring instants it keys.
-BETWEEN = 3
-
 
 def limits_of(model: CuboidyModel, rules: Rules) -> Dict:
     """The body's faces, parts, chain and reach (the game's BodyLimits.Of)."""
@@ -1021,7 +1017,7 @@ def _chains(parts) -> Tuple[int, Dict[str, Optional[str]]]:
     return deepest, parents
 
 
-def _instants_of(clip) -> List[float]:
+def _instants_of(clip, between: int) -> List[float]:
     keyed = {0.0, float(clip.duration)}
     for track in clip.parts.values():
         for key in track.keys:
@@ -1035,20 +1031,20 @@ def _instants_of(clip) -> List[float]:
     before = None
     for t in sorted(keyed):
         if before is not None:
-            for k in range(1, BETWEEN + 1):
-                times.append(before + (t - before) * k / (BETWEEN + 1))
+            for k in range(1, between + 1):
+                times.append(before + (t - before) * k / (between + 1))
         times.append(t)
         before = t
     return times
 
 
-def _sample_work(model: CuboidyModel) -> int:
+def _sample_work(model: CuboidyModel, rules: Rules) -> int:
     drawn = len(model.project.parts)
     work = drawn
     for clip in model.clips.values():
         keys = sum(len(track.keys) for track in clip.parts.values())
-        work += len(_instants_of(clip)) * (keys + drawn)
-        if work > MAX_SAMPLE_WORK:
+        work += len(_instants_of(clip, rules.between)) * (keys + drawn)
+        if work > rules.sample_work:
             return work
     return work
 
@@ -1066,13 +1062,13 @@ def _furthest(model: CuboidyModel, placed) -> float:
 
 def _sampled_reach(model: CuboidyModel, rules: Rules) -> Optional[float]:
     """The furthest any corner of any part is from the feet, at rest and in every clip at every
-    instant it keys and three between each two (the game's BodyLimits.SampledReach); None for a
-    body past the parts limit or too large to sample."""
-    if len(model.manifest.parts) > rules.max_parts or _sample_work(model) > MAX_SAMPLE_WORK:
+    instant it keys and the profile's `between` instants between each two (the game's
+    BodyLimits.SampledReach); None for a body past the parts limit or too large to sample."""
+    if len(model.manifest.parts) > rules.max_parts or _sample_work(model, rules) > rules.sample_work:
         return None
     reach = _furthest(model, model.placements(None))
     for clip in model.clips.values():
-        for t in _instants_of(clip):
+        for t in _instants_of(clip, rules.between):
             reach = max(reach, _furthest(model, model.placements(sample_animation(clip, t))))
     return reach
 

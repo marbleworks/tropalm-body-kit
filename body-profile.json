@@ -32,7 +32,10 @@
     "parts": 64,
     "depth": 32,
     "reach": 64,
-    "what": "the most a body may have, counted before it is drawn: faces shown (a cell's face against the air or a see-through cell of another colour), parts, parts in one chain each hung on the one before, and how far any corner of any part is from the feet at rest and at every instant of every clip; a body past one is drawn as the standard body on every screen, the wearer's own included"
+    "what": "the most a body may have, counted before it is drawn: faces shown (a cell's face against the air or a see-through cell of another colour), parts, parts in one chain each hung on the one before, and how far any corner of any part is from the feet at rest and at every instant of every clip; a body past one is drawn as the standard body on every screen, the wearer's own included",
+    "sampleWork": 1048576,
+    "between": 3,
+    "sampling": "how the reach is measured: in every clip at every instant any part keys, the clip's start and its end, and at `between` instants evenly between each two; a body whose sampling would cost more than sampleWork (for every instant, the keys its clip holds and the parts drawn) is held to a bound read off its keys alone instead"
   },
   "clips": {
     "idle": {
