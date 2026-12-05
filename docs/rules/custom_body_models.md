@@ -160,7 +160,7 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `cast`, `reel` | a fishing rod cast and pulled in | one-shot | 0.5, 0.35 | nothing moves | required with `hand-r` |
 | `draw` | a bow drawn and loosed, once through | hands | 1.0, full draw at 0.5, when the arrow leaves; held at 0.5 while a person keeps the button down (BOW-RELEASE1, 2026-12-05) | the arms go on walking | required with `hand-r` (4) |
 | `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | required with `hand-r` (4) |
-| `throw` | after a throw (a spear, a snowball), the arm following through; no second throw or draw until it ends (`ThrowComponent`) | one-shot | **1.0** (20 ticks) | nothing moves | required with `hand-r` (6) |
+| `throw` | after a throw (a spear, a snowball), an overhand throw: the arm up, forward over the shoulder, and back to the carry; no second throw or draw until it ends (`ThrowComponent`) | one-shot | **1.0** (20 ticks) | nothing moves | required with `hand-r` (6) |
 | `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | required (4) |
 | `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
 | `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
@@ -210,8 +210,10 @@ no version is judged at the current one.
 - **A one-shot or a hands clip names only the parts it moves**; the parts it leaves out go on
   with the clip under it (`FigureAnimator.Lay`).
 - **`attack`, `eat`, `drink`, `cast` and `reel` start and end on the carry**: they are laid
-  over a body holding something. **`throw` ends on the carry** and starts where the throw left
-  the arm: the thing has already left the hand when it begins.
+  over a body holding something. **`throw` ends on the carry** and starts with the arm up:
+  the thing has already left the hand at the press, so the arm comes forward within the first
+  tenth of a second. While the arm is up, what is still in the hand points ahead, toward where
+  it is thrown, not back.
 - **The lengths of `eat`, `drink`, `drink_hands`, `throw` and the emotes are the world's**; a
   shorter clip ends before the meal does, a longer one is cut.
 
