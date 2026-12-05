@@ -1,6 +1,6 @@
 {
   "format": "body-profile",
-  "version": 6,
+  "version": 7,
   "about": "What a game asks of a body a person wears: written by the game from its own code (Tropalm.Headless `body profile`), never by hand. Lengths in voxels, times in seconds, angles in degrees, pitch up positive.",
   "game": "tropalm",
   "rulesDoc": "docs/rules/custom_body_models.md",
@@ -377,16 +377,16 @@
     },
     "throw": {
       "required": "with hand-r",
-      "requiredSince": 6,
-      "layer": "once",
+      "requiredSince": 7,
+      "layer": "hands",
       "loop": false,
       "length": {
         "seconds": 1,
-        "ticks": 20,
-        "world": true
+        "world": false,
+        "what": "the standard body's; the body's own is free"
       },
       "fallback": null,
-      "without": "nothing moves after it throws"
+      "without": "the arms go on walking while it winds up and throws"
     },
     "look_hold": {
       "required": "optional",

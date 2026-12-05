@@ -160,7 +160,7 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `cast`, `reel` | a fishing rod cast and pulled in | one-shot | 0.5, 0.35 | nothing moves | required with `hand-r` |
 | `draw` | a bow drawn and loosed, once through | hands | 1.0, full draw at 0.5, when the arrow leaves; held at 0.5 while a person keeps the button down (BOW-RELEASE1, 2026-12-05) | the arms go on walking | required with `hand-r` (4) |
 | `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | required with `hand-r` (4) |
-| `throw` | after a throw (a spear, a snowball), an overhand throw: the arm up, forward over the shoulder, and back to the carry; no second throw or draw until it ends (`ThrowComponent`) | one-shot | **1.0** (20 ticks) | nothing moves | required with `hand-r` (6) |
+| `throw` | a spear wound up and thrown, once through: the arm up with the spear over the head, tip ahead, then forward over the shoulder and back to the carry (`ThrowComponent`) | hands | 1.0, wound up full at 0.5, when the spear leaves; held at 0.5 while a person keeps the button down (SPEAR-CHARGE1, 2026-12-06) | the arms go on walking | required with `hand-r` (7) |
 | `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | required (4) |
 | `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
 | `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
@@ -201,7 +201,7 @@ body has a `draw` of its own, on a hand, a seat or floating.
 
 **A body says the profile version it was made against** (3.1, `profile`). Each required clip
 was first asked for in a version of the game's body profile (`requiredSince` in
-`body-profile.json`; the 4, 5 and 6 in the table above, 1 where none is written). A body lacking a clip
+`body-profile.json`; the 4, 5 and 7 in the table above, 1 where none is written). A body lacking a clip
 asked for since a version later than the one it says is told so in a note and has no fault:
 an update that asks for a new clip, a new emote, never turns a body made before it red, and
 until the body has the clip the game plays what the "if missing" column says. A body that says
@@ -209,12 +209,14 @@ no version is judged at the current one.
 
 - **A one-shot or a hands clip names only the parts it moves**; the parts it leaves out go on
   with the clip under it (`FigureAnimator.Lay`).
-- **`attack`, `eat`, `drink`, `cast` and `reel` start and end on the carry**: they are laid
-  over a body holding something. **`throw` ends on the carry** and starts with the arm up:
-  the thing has already left the hand at the press, so the arm comes forward within the first
-  tenth of a second. While the arm is up, what is still in the hand points ahead, toward where
-  it is thrown, not back.
-- **The lengths of `eat`, `drink`, `drink_hands`, `throw` and the emotes are the world's**; a
+- **`attack`, `eat`, `drink`, `cast`, `reel`, `draw` and `throw` start and end on the carry**:
+  they are laid over a body holding something. **`throw` is wound up by 0.5 and stands still from
+  a little before it to 0.5** (the game stops its clock at 0.5 while the button is held, so the
+  pose there must not be on its way anywhere); the spear leaves at 0.5 and the arm comes forward
+  after it. While it is wound up, the spear points ahead, toward where it is thrown, not back:
+  the spear is held across the hand, tip down (`item_orientation.md`), so the arm raised over the
+  head points the tip ahead.
+- **The lengths of `eat`, `drink`, `drink_hands` and the emotes are the world's**; a
   shorter clip ends before the meal does, a longer one is cut.
 
 ### 5.1 The crouch
