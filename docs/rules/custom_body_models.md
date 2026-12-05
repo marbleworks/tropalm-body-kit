@@ -21,6 +21,9 @@ make the body from it, and load that.
   written inline (SPEC 6.13), the palette inline. The one files the game writes (the editor
   button, the kit) say 0.12.
   A manifest that points at other files is refused (`CuboidyModelImport`, Not one file).
+  A body already kept is read alone: the game opens that one file and nothing it names, and one
+  that names a file is drawn as the standard body (`CuboidyPackages.Read`, Cuboidy
+  `ReferenceScope.None`; 2026-12-03).
 - **At most 2 MB** to load (`ModelStore.MaxContentBytes`). **Keep it to 680 KB**: the editor on
   cuboidy.com writes a file back indented, about three times larger.
 - It travels compressed, and **at most 256 KB** so (`ModelStore.MaxCarriedBytes`): a body of
@@ -155,8 +158,9 @@ rest pose (a base clip), or does nothing (a one-shot or a hands clip).
 | `drink_hands` | a drink from the water with nothing held | hands | **1.4** | the arms go on walking | required |
 | `wave`, `clap`, `cheer` | the emotes, from the wheel or a companion | hands | 1.6, 1.6, 1.5 | the arms go on walking | required |
 | `cast`, `reel` | a fishing rod cast and pulled in | one-shot | 0.5, 0.35 | nothing moves | required with `hand-r` |
-| `draw` | a bow drawn and loosed, once through | hands | 1.0, full draw at 0.5, when the arrow leaves | the arms go on walking | required with `hand-r` (4) |
+| `draw` | a bow drawn and loosed, once through | hands | 1.0, full draw at 0.5, when the arrow leaves; held at 0.5 while a person keeps the button down (BOW-RELEASE1, 2026-12-05) | the arms go on walking | required with `hand-r` (4) |
 | `play`, `pluck` | playing the guitar, each note | hands loop, one-shot | 1.0, 0.18 | the arms go on walking | required with `hand-r` (4) |
+| `throw` | after a throw (a spear, a snowball), the arm following through; no second throw or draw until it ends (`ThrowComponent`) | one-shot | **1.0** (20 ticks) | nothing moves | required with `hand-r` (6) |
 | `crouch` | crouching (5.1) | over every layer above, under the look | one instant | squashed to the crouched box's height | required (4) |
 | `look` | always: its clock is the pitch (5.2) | last | 1.8 | a part named `head` pitched up to 48 either way | required |
 | `look_hold` | the same, something held (5.2) | last | 1.8 | `look` | optional |
@@ -197,7 +201,7 @@ body has a `draw` of its own, on a hand, a seat or floating.
 
 **A body says the profile version it was made against** (3.1, `profile`). Each required clip
 was first asked for in a version of the game's body profile (`requiredSince` in
-`body-profile.json`; the 4 in the table above, 1 where none is written). A body lacking a clip
+`body-profile.json`; the 4, 5 and 6 in the table above, 1 where none is written). A body lacking a clip
 asked for since a version later than the one it says is told so in a note and has no fault:
 an update that asks for a new clip, a new emote, never turns a body made before it red, and
 until the body has the clip the game plays what the "if missing" column says. A body that says
@@ -206,9 +210,10 @@ no version is judged at the current one.
 - **A one-shot or a hands clip names only the parts it moves**; the parts it leaves out go on
   with the clip under it (`FigureAnimator.Lay`).
 - **`attack`, `eat`, `drink`, `cast` and `reel` start and end on the carry**: they are laid
-  over a body holding something.
-- **The lengths of `eat`, `drink`, `drink_hands` and the emotes are the world's**; a shorter
-  clip ends before the meal does, a longer one is cut.
+  over a body holding something. **`throw` ends on the carry** and starts where the throw left
+  the arm: the thing has already left the hand when it begins.
+- **The lengths of `eat`, `drink`, `drink_hands`, `throw` and the emotes are the world's**; a
+  shorter clip ends before the meal does, a longer one is cut.
 
 ### 5.1 The crouch
 
