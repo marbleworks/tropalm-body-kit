@@ -152,10 +152,16 @@ class Rules:
         self.namespace = ext["namespace"]
         self.first_person_field = "firstPerson"
         self.step_at_field = "stepAt"
+        self.shade_field = "shade"
         self.profile_field = "profile"
         self.fields = [n for n, f in ext["fields"].items() if f["on"] == "part"]
         self.model_fields = [n for n, f in ext["fields"].items() if f["on"] == "model"]
-        assert set(self.fields) == {self.first_person_field, self.step_at_field}
+        assert set(self.fields) == {self.first_person_field, self.step_at_field, self.shade_field}
+        shade = ext["fields"][self.shade_field]
+        self.shade_styles = list(shade["styles"])
+        self.shade_tones = (shade["tones"]["min"], shade["tones"]["max"])
+        self.shade_channel_min = int(shade["shadow"]["channelMin"], 16)
+        self.shade_expected = shade["expected"]
         assert self.model_fields == [self.profile_field]
         self.default_steps = [(s["part"], s["at"]) for s in profile["footsteps"]["default"]]
         # The head the game pitches without a look clip, and by how much (the look's "without").
@@ -275,7 +281,8 @@ class Body:
                 problems.append(f"{on}: {at} is no field the game reads, and is left out; "
                                 f"it reads {' and '.join(reads)}")
             else:
-                problems.append(f"{on}: {at} is {_raw(value)}, not {expected}, and is left out")
+                instead = ", and the part is lit voxel" if field == r.shade_field else ""
+                problems.append(f"{on}: {at} is {_raw(value)}, not {expected}, and is left out{instead}")
         model = (self.model.manifest.extensions or {}).get(r.namespace, _ABSENT)
         if model is not _ABSENT:
             if not isinstance(model, dict):
@@ -307,6 +314,9 @@ class Body:
                         problem(part.name, field, value, "a number from 0 to 1, or a list of one or more of them")
                     else:
                         steps.extend((part.name, at) for at in places)
+                elif field == r.shade_field:
+                    if not _shade_reads(value, r):
+                        problem(part.name, field, value, r.shade_expected)
                 else:
                     problem(part.name, field, value, None)
         return first_person, steps, problems, profile
@@ -521,6 +531,34 @@ def _step_places(value) -> Optional[List[float]]:
         return places if places and all(p is not None for p in places) else None
     one = _step_place(value)
     return None if one is None else [one]
+
+
+def _shade_reads(value, r) -> bool:
+    """Whether a part's shade is one the game reads: a style's name, or an object of the style
+    and, for cel, its tones and shadow colour, each in range."""
+    if isinstance(value, str):
+        return value in r.shade_styles
+    if not isinstance(value, dict) or "style" not in value:
+        return False
+    for key, v in value.items():
+        if key == "style":
+            if not (isinstance(v, str) and v in r.shade_styles):
+                return False
+        elif key == "tones":
+            if not (isinstance(v, int) and not isinstance(v, bool) and r.shade_tones[0] <= v <= r.shade_tones[1]):
+                return False
+        elif key == "shadow":
+            if not (isinstance(v, str) and len(v) == 7 and v[0] == "#"):
+                return False
+            try:
+                rgb = [int(v[i:i + 2], 16) for i in (1, 3, 5)]
+            except ValueError:
+                return False
+            if any(c < r.shade_channel_min for c in rgb):
+                return False
+        else:
+            return False
+    return True
 
 
 def _step_place(value) -> Optional[float]:

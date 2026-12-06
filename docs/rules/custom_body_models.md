@@ -92,6 +92,45 @@ field is optional; a body without them is drawn and heard as the names above say
 |---|---|---|
 | `firstPerson` | `true` or `false` | **First person draws this part** and what hangs under it, with the seats and what is held (4). Mark every part you want seen: once any part is marked, only the marked ones are drawn. A body that marks none is drawn by the parts its hand sockets are on |
 | `stepAt` | a number from 0 to 1, or a list of them | **This part lands** at that share of the walk's stride, 0 its start and 1 its end (which is its start again), and a step sounds from the ground under its pivot. A list is a step at each place in it, for a part that lands more than once a stride (`[0, 0.5]`). The walk and the sidestep share the stride; backwards and to the left, each runs the other way round from its middle. Once any part has one, only those parts sound; a body that gives none steps on `foot-r` and `foot-l` (3) |
+| `shade` | `"voxel"`, `"smooth"` or `"cel"`, or `{"style": ..., "tones": ..., "shadow": ...}` | **Which of the game's shading styles lights this part**, and every part hung under it that says none of its own (3.2) |
+
+### 3.2 Shading styles
+
+The game provides three ways to light a part. A body chooses one per part with `shade`; it
+cannot bring a shader of its own.
+
+| style | how the part is lit |
+|---|---|
+| `voxel` | Each face by its own facing, as the world's blocks are: tops bright, sides darker. Every step carved into a rounded part shows as a light or dark line. What a part that says nothing, under a part that says nothing, gets |
+| `smooth` | As **one smooth surface**: the rounded shape (an ellipsoid) that fills the box round the part's voxels. The outline stays the voxels'; only the light changes, so a cheek or a nose carved in small steps no longer lights as stripes |
+| `cel` | `smooth`, with the light **stepped into a few flat tones**, as an anime drawing is coloured. `"tones"`: how many, a whole number from 2 to 4 (2 when unsaid). `"shadow"`: a colour `"#rrggbb"`, every channel from `80` to `ff`, that the darkest tone is multiplied by (the tones between by part of it, the brightest by none; white, the default, tints nothing). The floor keeps a shade at half its light or more, so it never goes black and a colour the player chose still reads |
+
+```json
+{"name": "head", "extensions": {"tropalm": {"shade": "smooth"}}}
+{"name": "skirt", "extensions": {"tropalm": {"shade": {"style": "cel", "tones": 3, "shadow": "#c8a0b4"}}}}
+```
+
+**A part that says no `shade` is lit as the part it hangs on, by that part's surface.** Eyes,
+a mouth and brows hung on a `smooth` head say nothing, and are lit as the head's surface where
+they sit, so a thin painted eye does not light as a little ball of its own. A part with its own
+rounded shape (an arm, a leg, a strand of hair, a skirt) says its own style, so it rounds on
+its own box rather than on its parent's; hair hung on a smooth head that should stay blocky
+says `"voxel"`. For one look across the whole body, give every part with its own shape the
+same style.
+
+What to expect:
+
+- The surface fills the part's box, so a part shaped like a box (a square sleeve, a boxy coat)
+  lights like a cushion: its flat front bright in the middle and darker toward its edges.
+- Where two parts each with their own surface meet (a head on a neck, an arm on a torso), the
+  light can differ across the seam.
+- `smooth` and `cel` parts are drawn with every voxel face kept apart rather than merged, so
+  they cost more vertices: a whole body is meshed again once when it first appears, and nothing
+  more per frame than a `voxel` body (a `cel` part adds one step per pixel).
+
+A `shade` the game cannot read (a style it does not have, `"tones": 5`, a shadow darker than
+`#808080` in any channel, a key other than the three) lights the part `voxel`, and its parts
+that say nothing with it; the body check names it in a note (9).
 
 The model itself may carry one field under its own `extensions.tropalm`:
 
@@ -103,7 +142,7 @@ The model itself may carry one field under its own `extensions.tropalm`:
 |---|---|---|
 | `profile` | a whole number from 1 up | **The version of the game's body profile the body was made against** (`version` in `body-profile.json`). A clip the game first asked for in a later version is told in a note when the body lacks it, not a fault (5). A body that says none is judged at the current version. Write the version the body was made and checked against |
 
-A value of the wrong type or out of range is left out, and so is a field the game does not
+A value of the wrong type or out of range is left out (a `shade` lights its part `voxel`, 3.2), and so is a field the game does not
 read (a misspelt `firstperson` or `stepat`, or a part's field put on the model); the body check
 names each in a note (9). The body
 loads all the same.
@@ -216,6 +255,12 @@ no version is judged at the current one.
   after it. While it is wound up, the spear points ahead, toward where it is thrown, not back:
   the spear is held across the hand, tip down (`item_orientation.md`), so the arm raised over the
   head points the tip ahead.
+- **In `draw` and `throw`, the release can come at any point of the wind-up, and the
+  follow-through starts from the release key (0.5).** A person who lets go before full pull, and
+  a companion drawing at less than full power, let go part-way: on the frame the thing leaves,
+  the game puts the clip at 0.5, blending from the pose it was in over 0.04 s, and plays the rest
+  from there at the clip's own pace. What the bow plays by its own `draw` jumps with it. So the
+  half after 0.5 has to read as a release whichever pose of the wind-up it starts from.
 - **The lengths of `eat`, `drink`, `drink_hands` and the emotes are the world's**; a
   shorter clip ends before the meal does, a longer one is cut.
 

@@ -94,6 +94,12 @@ The numbers are in `body-profile.json`, written by the game from its own code; t
   marks, the parts the hand sockets are on), and `"stepAt": 0.5` where in the walk's stride the
   part lands, for its footstep, or a list, `[0, 0.5]`, for a part that lands twice (without,
   `foot-r` at 0 and `foot-l` at 0.5). A field the game does not read is named in a note.
+- **Shading** (section 3.2): `"shade": "smooth"` lights a part as one smooth surface round its
+  voxels, so a rounded head or arm carved in small steps does not light as stripes; `"cel"` adds
+  flat anime-like tones (`{"style": "cel", "tones": 3, "shadow": "#c8a0b4"}`); `"voxel"`, the
+  default, lights each face by its facing. A part that says none is lit as the part it hangs on,
+  by that part's surface, so eyes and a mouth on a smooth head say nothing; a part with its own
+  rounded shape says its own. For one look, give every such part the same style.
 
 ## Reading the check
 
